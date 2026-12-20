@@ -1,0 +1,56 @@
+import Image from "next/image";
+import { OFFICES, displayWhatsapp, whatsappLink, type Contact } from "@/lib/contact";
+
+export function Footer({ contact }: { contact: Contact }) {
+  return (
+    <footer id="contact" className="border-t border-gold/20 bg-ink text-white">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-3">
+        <div>
+          <div className="flex items-center gap-3">
+            <Image src="/logo.webp" alt="" width={48} height={51} />
+            <span className="text-xl font-bold text-gold-light">الوادية هوم</span>
+          </div>
+          <p className="mt-4 text-sm leading-relaxed text-white/60">
+            استثمار، تسويق عقاري، مقاولات، واستشارات هندسية.
+          </p>
+        </div>
+
+        <div>
+          <h3 className="font-bold text-gold-light">مكاتبنا</h3>
+          <ul className="mt-4 space-y-4 text-sm text-white/75">
+            {OFFICES.map((o) => (
+              <li key={o.name}>
+                <span className="block font-bold text-white">{o.name}</span>
+                {o.address}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="font-bold text-gold-light">تواصل معنا</h3>
+          <ul className="mt-4 space-y-3 text-sm">
+            <li>
+              <a
+                href={whatsappLink(contact.whatsapp, "السلام عليكم")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/75 hover:text-gold-light"
+              >
+                واتساب واتصال: <span dir="ltr">{displayWhatsapp(contact.whatsapp)}</span>
+              </a>
+            </li>
+            <li>
+              <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="text-white/75 hover:text-gold-light">
+                اتصال فقط: <span dir="ltr">{contact.phone}</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <p className="border-t border-white/10 py-4 text-center text-xs text-white/40">
+        © الوادية هوم. جميع الحقوق محفوظة.
+      </p>
+    </footer>
+  );
+}

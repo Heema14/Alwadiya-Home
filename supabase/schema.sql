@@ -1,0 +1,115 @@
+-- الوادية هوم: قاعدة البيانات (شغّله مرة وحدة على مشروع Supabase جديد)
+
+-- 1) المسؤولين: مين مسموح له يعدّل
+create table public.admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+
+create function public.is_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+-- 2) العروض
+create table public.listings (
+  id             bigint generated always as identity (start with 1001) primary key, -- رقم العرض
+  title          text not null,
+  description    text,
+  deal_type      text not null check (deal_type in ('sale','rent')),
+  property_type  text not null check (property_type in
+                   ('land','apartment','house','villa','building','shop','office','warehouse','other')),
+  price          numeric(12,2) check (price > 0),          -- دينار أردني، فاضي = السعر عند التواصل
+  price_period   text check (price_period in ('month','year')),
+  area_m2        numeric(10,2) not null check (area_m2 > 0), -- دايماً بالمتر، الدونم للعرض بس
+  governorate    text not null check (governorate in
+                   ('north_gaza','gaza','middle','khan_younis','rafah')),
+  neighborhood   text,
+  bedrooms       smallint check (bedrooms >= 0),
+  bathrooms      smallint check (bathrooms >= 0),
+  condition      text check (condition in ('intact','partial_damage','needs_renovation')),
+  ownership      text check (ownership in ('tabu','other')),
+  ownership_note text,
+  status         text not null default 'available'
+                   check (status in ('available','reserved','sold','rented')),
+  is_featured    boolean not null default false,
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now(),
+  -- مدة السعر للإيجار بس
+  constraint period_only_for_rent check ((deal_type = 'rent') = (price_period is not null)),
+  -- الأرض ما إلها غرف ولا حمامات ولا حالة بناء
+  constraint land_has_no_building check (
+    property_type <> 'land' or (bedrooms is null and bathrooms is null and condition is null))
+);
+
+create function public.set_updated_at() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  new.updated_at = now();
+  return new;
+end $$;
+
+create trigger listings_updated_at before update on public.listings
+for each row execute function public.set_updated_at();
+
+-- 3) صور العروض
+create table public.listing_images (
+  id         bigint generated always as identity primary key,
+  listing_id bigint not null references public.listings(id) on delete cascade,
+  path       text not null,
+  sort_order int not null default 0
+);
+create index listing_images_listing_idx on public.listing_images (listing_id);
+
+-- 4) طلبات الزبائن (قبل فتح الواتس)
+create table public.inquiries (
+  id         bigint generated always as identity primary key,
+  listing_id bigint references public.listings(id) on delete set null,
+  name       text not null check (char_length(name) between 2 and 80),
+  phone      text not null check (char_length(phone) between 7 and 20),
+  note       text check (char_length(note) <= 500),
+  created_at timestamptz not null default now()
+);
+
+-- 5) الإعدادات (صف واحد)
+create table public.settings (
+  id              int primary key default 1 check (id = 1),
+  whatsapp_number text not null default '970566455515', -- واتساب المسؤول (بيتغير من لوحة الأدمن)
+  phone_number    text not null default '0599455515'     -- رقم اتصال فقط، بدون واتساب
+);
+insert into public.settings default values;
+
+-- 6) الصلاحيات
+grant select on public.listings, public.listing_images, public.settings to anon, authenticated;
+grant insert on public.inquiries to anon, authenticated;
+grant insert, update, delete on public.listings, public.listing_images to authenticated;
+grant select, delete on public.inquiries to authenticated;
+grant update on public.settings to authenticated;
+
+alter table public.admins         enable row level security;
+alter table public.listings       enable row level security;
+alter table public.listing_images enable row level security;
+alter table public.inquiries      enable row level security;
+alter table public.settings       enable row level security;
+
+create policy "read listings" on public.listings for select using (true);
+create policy "admin listings" on public.listings for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+create policy "read images" on public.listing_images for select using (true);
+create policy "admin images" on public.listing_images for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+create policy "send inquiry" on public.inquiries for insert to anon, authenticated with check (true);
+create policy "admin read inquiries" on public.inquiries for select to authenticated using (public.is_admin());
+create policy "admin delete inquiries" on public.inquiries for delete to authenticated using (public.is_admin());
+
+create policy "read settings" on public.settings for select using (true);
+create policy "admin settings" on public.settings for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- 7) مخزن الصور
+insert into storage.buckets (id, name, public) values ('listing-images', 'listing-images', true);
+
+create policy "admin listing files" on storage.objects for all to authenticated
+  using (bucket_id = 'listing-images' and public.is_admin())
+  with check (bucket_id = 'listing-images' and public.is_admin());

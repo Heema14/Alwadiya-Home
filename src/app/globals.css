@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+/* ألوان الموقع من اللوجو: أسود وذهبي. كل لون بصير كلاس مثل bg-gold و text-ink */
+@theme {
+  --color-ink: #0c0c0c;
+  --color-charcoal: #171717;
+  --color-gold: #c9a14a;
+  --color-gold-light: #e3c47a;
+  --color-cream: #faf7f0;
+  --color-line: #e8e1d0;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
