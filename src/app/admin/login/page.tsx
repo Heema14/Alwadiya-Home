@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LoginForm } from "@/components/admin/LoginForm";
 
+type LoginPageProps = { searchParams: Promise<{ expired?: string }> };
+
 export const metadata: Metadata = {
   title: "تسجيل الدخول | الوادية هوم",
   robots: { index: false, follow: false },
@@ -19,7 +21,8 @@ async function AlreadySignedIn() {
   return null;
 }
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { expired } = await searchParams;
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       <section className="relative flex flex-col items-center justify-center overflow-hidden bg-ink px-6 py-12 text-center text-white lg:py-0">
@@ -44,6 +47,12 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           <h2 className="text-2xl font-bold">تسجيل الدخول</h2>
           <p className="mt-1 text-sm text-ink/60">للمسؤولين فقط</p>
+
+          {expired === "1" && (
+            <p role="status" className="mt-4 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm leading-6 text-ink/75">
+              انتهت الجلسة بسبب عدم وجود نشاط لمدة 10 دقائق. سجّل الدخول للمتابعة.
+            </p>
+          )}
 
           <div className="mt-8">
             <LoginForm />

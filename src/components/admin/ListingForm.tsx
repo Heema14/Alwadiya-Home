@@ -7,8 +7,18 @@ import { supabase } from "@/lib/supabase";
 import { compressImage, type CompressedImage } from "@/lib/compress-image";
 import { BUCKET, thumbPath, thumbUrl } from "@/lib/images";
 import { validateListing, type ListingInput } from "@/lib/listing-schema";
-import { attachImages, createUploadTargets, saveListing } from "@/app/admin/listing-actions";
-import { conditions, governorates, ownerships, propertyTypes, statuses } from "@/lib/labels";
+import {
+  attachImages,
+  createUploadTargets,
+  saveListing,
+} from "@/app/admin/listing-actions";
+import {
+  conditions,
+  governorates,
+  ownerships,
+  propertyTypes,
+  statuses,
+} from "@/lib/labels";
 import { Icon } from "./icons";
 
 const MAX_IMAGES = 12;
@@ -40,7 +50,13 @@ export const emptyListing: ListingFormInitial = {
 const field =
   "mt-1.5 w-full rounded-xl border border-line bg-white px-4 py-2.5 outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/30";
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+function Card({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 lg:p-6">
       <h2 className="text-lg font-bold">{title}</h2>
@@ -69,7 +85,9 @@ function Select({
       {label}
       <select
         name={name}
-        {...(onChange ? { value, onChange: (e) => onChange(e.target.value) } : { defaultValue: value ?? "" })}
+        {...(onChange
+          ? { value, onChange: (e) => onChange(e.target.value) }
+          : { defaultValue: value ?? "" })}
         className={field}
       >
         {placeholder !== undefined && <option value="">{placeholder}</option>}
@@ -116,13 +134,20 @@ export function ListingForm({
   useEffect(() => {
     addedRef.current = added;
   }, [added]);
-  useEffect(() => () => addedRef.current.forEach((a) => URL.revokeObjectURL(a.previewUrl)), []);
+  useEffect(
+    () => () =>
+      addedRef.current.forEach((a) => URL.revokeObjectURL(a.previewUrl)),
+    [],
+  );
 
   async function onPickFiles(files: FileList | null) {
     if (!files?.length) return;
     const room = MAX_IMAGES - total;
     const errors: string[] = [];
-    if (files.length > room) errors.push(`الحد الأقصى ${MAX_IMAGES} صورة، أخذنا أول ${Math.max(room, 0)} بس.`);
+    if (files.length > room)
+      errors.push(
+        `الحد الأقصى ${MAX_IMAGES} صورة، أخذنا أول ${Math.max(room, 0)} بس.`,
+      );
 
     setProcessing(true);
     const done: NewImage[] = [];
@@ -202,7 +227,10 @@ export function ListingForm({
     if (added.length > 0) {
       try {
         setBusy("جاري تجهيز رفع الصور...");
-        const res = await createUploadTargets(listingId, added.map((a) => a.ext));
+        const res = await createUploadTargets(
+          listingId,
+          added.map((a) => a.ext),
+        );
         if (res.error !== undefined) throw new Error(res.error);
 
         const uploaded: string[] = [];
@@ -213,8 +241,16 @@ export function ListingForm({
           const type = img.ext === "webp" ? "image/webp" : "image/jpeg";
           // الرفع مباشرة من المتصفح للمخزن بتصريح مؤقت من السيرفر
           const [a, b] = await Promise.all([
-            supabase.storage.from(BUCKET).uploadToSignedUrl(t.path, t.token, img.full, { contentType: type }),
-            supabase.storage.from(BUCKET).uploadToSignedUrl(thumbPath(t.path), t.thumbToken, img.thumb, { contentType: type }),
+            supabase.storage
+              .from(BUCKET)
+              .uploadToSignedUrl(t.path, t.token, img.full, {
+                contentType: type,
+              }),
+            supabase.storage
+              .from(BUCKET)
+              .uploadToSignedUrl(thumbPath(t.path), t.thumbToken, img.thumb, {
+                contentType: type,
+              }),
           ]);
           if (a.error || b.error) throw new Error("فشل رفع إحدى الصور");
           uploaded.push(t.path);
@@ -225,7 +261,9 @@ export function ListingForm({
       } catch (err) {
         setBusy(null);
         setRecoverId(listingId);
-        return setError(`تم حفظ العرض، لكن الصور ما انرفعت (${(err as Error).message}). اضغط حفظ مرة ثانية لإعادة المحاولة.`);
+        return setError(
+          `تم حفظ العرض، لكن الصور ما انرفعت (${(err as Error).message}). اضغط حفظ مرة ثانية لإعادة المحاولة.`,
+        );
       }
     }
 
@@ -238,7 +276,13 @@ export function ListingForm({
       <Card title="المعلومات الأساسية">
         <label className="block text-sm font-medium">
           عنوان العرض
-          <input name="title" defaultValue={initial.title} maxLength={120} placeholder="مثال: أرض سكنية في الرمال" className={field} />
+          <input
+            name="title"
+            defaultValue={initial.title}
+            maxLength={120}
+            placeholder="مثال: أرض سكنية في الرمال"
+            className={field}
+          />
         </label>
 
         <div className="grid gap-5 sm:grid-cols-2">
@@ -251,22 +295,42 @@ export function ListingForm({
               ].map(([v, label]) => (
                 <label
                   key={v}
-                  className="cursor-pointer rounded-xl border border-line px-4 py-2.5 text-center text-sm font-bold has-[:checked]:border-gold has-[:checked]:bg-gold/15"
+                  className="cursor-pointer rounded-xl border border-line px-4 py-2.5 text-center text-sm font-bold has-checked:border-gold has-checked:bg-gold/15"
                 >
-                  <input type="radio" name="deal_type" value={v} checked={dealType === v} onChange={() => setDealType(v)} className="sr-only" />
+                  <input
+                    type="radio"
+                    name="deal_type"
+                    value={v}
+                    checked={dealType === v}
+                    onChange={() => setDealType(v)}
+                    className="sr-only"
+                  />
                   {label}
                 </label>
               ))}
             </div>
           </fieldset>
 
-          <Select name="property_type" label="نوع العقار" value={propertyType} onChange={setPropertyType} options={propertyTypes} placeholder="اختر..." />
+          <Select
+            name="property_type"
+            label="نوع العقار"
+            value={propertyType}
+            onChange={setPropertyType}
+            options={propertyTypes}
+            placeholder="اختر..."
+          />
         </div>
 
         <div className="grid gap-5 sm:grid-cols-3">
           <label className="block text-sm font-medium">
             السعر (دينار)
-            <input name="price" inputMode="numeric" defaultValue={initial.price} placeholder="فاضي = السعر عند التواصل" className={field} />
+            <input
+              name="price"
+              inputMode="numeric"
+              defaultValue={initial.price}
+              placeholder="فاضي = السعر عند التواصل"
+              className={field}
+            />
           </label>
 
           {dealType === "rent" && (
@@ -281,7 +345,12 @@ export function ListingForm({
           <label className="block text-sm font-medium">
             المساحة
             <span className="mt-1.5 flex gap-2">
-              <input name="area" inputMode="decimal" defaultValue={initial.area} className="w-full rounded-xl border border-line bg-white px-4 py-2.5 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30" />
+              <input
+                name="area"
+                inputMode="decimal"
+                defaultValue={initial.area}
+                className="w-full rounded-xl border border-line bg-white px-4 py-2.5 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
+              />
               <select
                 name="area_unit"
                 defaultValue={initial.area_unit}
@@ -292,15 +361,28 @@ export function ListingForm({
                 <option value="dunam">دونم</option>
               </select>
             </span>
-            <span className="mt-1 block text-xs font-normal text-ink/50">الدونم = 1000 م²</span>
+            <span className="mt-1 block text-xs font-normal text-ink/50">
+              الدونم = 1000 م²
+            </span>
           </label>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Select name="governorate" label="المنطقة" value={initial.governorate} options={governorates} placeholder="اختر..." />
+          <Select
+            name="governorate"
+            label="المنطقة"
+            value={initial.governorate}
+            options={governorates}
+            placeholder="اختر..."
+          />
           <label className="block text-sm font-medium">
             الحي أو الموقع (اختياري)
-            <input name="neighborhood" defaultValue={initial.neighborhood} placeholder="مثال: الرمال" className={field} />
+            <input
+              name="neighborhood"
+              defaultValue={initial.neighborhood}
+              placeholder="مثال: الرمال"
+              className={field}
+            />
           </label>
         </div>
       </Card>
@@ -310,23 +392,55 @@ export function ListingForm({
           <div className="grid gap-5 sm:grid-cols-3">
             <label className="block text-sm font-medium">
               غرف النوم
-              <input name="bedrooms" inputMode="numeric" defaultValue={initial.bedrooms} className={field} />
+              <input
+                name="bedrooms"
+                inputMode="numeric"
+                defaultValue={initial.bedrooms}
+                className={field}
+              />
             </label>
             <label className="block text-sm font-medium">
               الحمامات
-              <input name="bathrooms" inputMode="numeric" defaultValue={initial.bathrooms} className={field} />
+              <input
+                name="bathrooms"
+                inputMode="numeric"
+                defaultValue={initial.bathrooms}
+                className={field}
+              />
             </label>
-            <Select name="condition" label="حالة البناء" value={initial.condition} options={conditions} placeholder="غير محدد" />
+            <Select
+              name="condition"
+              label="حالة البناء"
+              value={initial.condition}
+              options={conditions}
+              placeholder="غير محدد"
+            />
           </div>
         )}
-        {isLand && <p className="text-sm text-ink/50">الأرض ما إلها غرف ولا حالة بناء.</p>}
+        {isLand && (
+          <p className="text-sm text-ink/50">
+            الأرض ما إلها غرف ولا حالة بناء.
+          </p>
+        )}
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Select name="ownership" label="نوع الملكية" value={ownership} onChange={setOwnership} options={ownerships} placeholder="غير محدد" />
+          <Select
+            name="ownership"
+            label="نوع الملكية"
+            value={ownership}
+            onChange={setOwnership}
+            options={ownerships}
+            placeholder="غير محدد"
+          />
           {ownership && (
             <label className="block text-sm font-medium">
               ملاحظة على الملكية
-              <input name="ownership_note" defaultValue={initial.ownership_note} placeholder="مثال: طابو مسجل باسم المالك" className={field} />
+              <input
+                name="ownership_note"
+                defaultValue={initial.ownership_note}
+                placeholder="مثال: طابو مسجل باسم المالك"
+                className={field}
+              />
             </label>
           )}
         </div>
@@ -334,28 +448,59 @@ export function ListingForm({
 
       <Card title="الصور">
         <p className="-mt-2 text-sm text-ink/60">
-          أول صورة هي صورة الغلاف. الصور بتنصغّر تلقائياً قبل الرفع (حوالي 100 كيلوبايت للصورة)، فارفع الصور الأصلية مباشرة.
+          أول صورة هي صورة الغلاف. الصور بتنصغّر تلقائياً قبل الرفع (حوالي 100
+          كيلوبايت للصورة)، فارفع الصور الأصلية مباشرة.
         </p>
 
         {total > 0 && (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {existing.map((img, i) => (
-              <li key={img.id} className="overflow-hidden rounded-xl border border-line">
-                <div className="relative aspect-[4/3] bg-charcoal">
+              <li
+                key={img.id}
+                className="overflow-hidden rounded-xl border border-line"
+              >
+                <div className="relative aspect-4/3 bg-charcoal">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={thumbUrl(img.path)} alt="" className="h-full w-full object-cover" />
-                  {i === 0 && <span className="absolute start-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold">الغلاف</span>}
+                  <img
+                    src={thumbUrl(img.path)}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                  {i === 0 && (
+                    <span className="absolute inset-s-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold">
+                      الغلاف
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center justify-between p-1.5">
                   <div className="flex">
-                    <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="قدّم الصورة" className="rounded-lg p-1.5 hover:bg-ink/5 disabled:opacity-25">
+                    <button
+                      type="button"
+                      onClick={() => move(i, -1)}
+                      disabled={i === 0}
+                      aria-label="قدّم الصورة"
+                      className="rounded-lg p-1.5 hover:bg-ink/5 disabled:opacity-25"
+                    >
                       <Icon name="chevronRight" className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={() => move(i, 1)} disabled={i === existing.length - 1} aria-label="أخّر الصورة" className="rounded-lg p-1.5 hover:bg-ink/5 disabled:opacity-25">
+                    <button
+                      type="button"
+                      onClick={() => move(i, 1)}
+                      disabled={i === existing.length - 1}
+                      aria-label="أخّر الصورة"
+                      className="rounded-lg p-1.5 hover:bg-ink/5 disabled:opacity-25"
+                    >
                       <Icon name="chevronLeft" className="h-4 w-4" />
                     </button>
                   </div>
-                  <button type="button" onClick={() => setExisting((l) => l.filter((x) => x.id !== img.id))} aria-label="حذف الصورة" className="rounded-lg p-1.5 text-ink/40 hover:bg-red-50 hover:text-red-600">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExisting((l) => l.filter((x) => x.id !== img.id))
+                    }
+                    aria-label="حذف الصورة"
+                    className="rounded-lg p-1.5 text-ink/40 hover:bg-red-50 hover:text-red-600"
+                  >
                     <Icon name="trash" className="h-4 w-4" />
                   </button>
                 </div>
@@ -363,19 +508,33 @@ export function ListingForm({
             ))}
 
             {added.map((img, i) => (
-              <li key={img.key} className="overflow-hidden rounded-xl border border-dashed border-gold">
-                <div className="relative aspect-[4/3] bg-charcoal">
+              <li
+                key={img.key}
+                className="overflow-hidden rounded-xl border border-dashed border-gold"
+              >
+                <div className="relative aspect-4/3 bg-charcoal">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={img.previewUrl} alt="" className="h-full w-full object-cover" />
-                  <span className="absolute start-2 top-2 rounded-full bg-ink/70 px-2 py-0.5 text-[11px] text-white">
-                    {existing.length === 0 && i === 0 ? "الغلاف · جديدة" : "جديدة"}
+                  <img
+                    src={img.previewUrl}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="absolute inset-s-2 top-2 rounded-full bg-ink/70 px-2 py-0.5 text-[11px] text-white">
+                    {existing.length === 0 && i === 0
+                      ? "الغلاف · جديدة"
+                      : "جديدة"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between p-1.5">
                   <span className="px-1.5 text-xs text-ink/50" dir="ltr">
                     {Math.round(img.full.size / 1024)} KB
                   </span>
-                  <button type="button" onClick={() => removeAdded(img.key)} aria-label="إزالة الصورة" className="rounded-lg p-1.5 text-ink/40 hover:bg-red-50 hover:text-red-600">
+                  <button
+                    type="button"
+                    onClick={() => removeAdded(img.key)}
+                    aria-label="إزالة الصورة"
+                    className="rounded-lg p-1.5 text-ink/40 hover:bg-red-50 hover:text-red-600"
+                  >
                     <Icon name="trash" className="h-4 w-4" />
                   </button>
                 </div>
@@ -398,7 +557,9 @@ export function ListingForm({
           }`}
         >
           <Icon name="upload" className="h-7 w-7 text-gold" />
-          <span className="font-bold">{processing ? "جاري تجهيز الصور..." : "اضغط لاختيار الصور"}</span>
+          <span className="font-bold">
+            {processing ? "جاري تجهيز الصور..." : "اضغط لاختيار الصور"}
+          </span>
           <span className="text-xs text-ink/50">
             {total} من {MAX_IMAGES} صورة
           </span>
@@ -419,13 +580,30 @@ export function ListingForm({
       <Card title="الوصف والحالة">
         <label className="block text-sm font-medium">
           وصف العرض (اختياري)
-          <textarea name="description" defaultValue={initial.description} rows={5} maxLength={4000} className={field} placeholder="تفاصيل إضافية عن العقار أو الأرض..." />
+          <textarea
+            name="description"
+            defaultValue={initial.description}
+            rows={5}
+            maxLength={4000}
+            className={field}
+            placeholder="تفاصيل إضافية عن العقار أو الأرض..."
+          />
         </label>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Select name="status" label="حالة العرض" value={initial.status} options={statuses} />
+          <Select
+            name="status"
+            label="حالة العرض"
+            value={initial.status}
+            options={statuses}
+          />
           <label className="flex items-center gap-3 self-end rounded-xl border border-line px-4 py-2.5 text-sm font-medium">
-            <input type="checkbox" name="is_featured" defaultChecked={initial.is_featured} className="h-4 w-4 accent-[#c9a14a]" />
+            <input
+              type="checkbox"
+              name="is_featured"
+              defaultChecked={initial.is_featured}
+              className="h-4 w-4 accent-gold"
+            />
             عرض مميز (بيظهر أول بالموقع)
           </label>
         </div>
@@ -434,7 +612,10 @@ export function ListingForm({
       {/* شريط الحفظ ثابت بأسفل الشاشة عشان ما تدور عليه بعد ما تنزل */}
       <div className="sticky bottom-0 -mx-4 border-t border-line bg-[#f3f0e8]/95 px-4 py-4 backdrop-blur lg:-mx-10 lg:px-10">
         {error && (
-          <p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
             {error}
           </p>
         )}
@@ -442,15 +623,21 @@ export function ListingForm({
           <button
             type="submit"
             disabled={busy !== null || processing}
-            className="rounded-full bg-ink px-8 py-3 font-bold text-gold-light transition hover:bg-charcoal disabled:opacity-60"
+            className="rounded-full bg-ink px-8 py-3 font-bold text-gold-light transition hover:bg-charcoal disabled:opacity-60 cursor-pointer"
           >
             {busy ?? (currentId ? "حفظ التعديلات" : "حفظ العرض")}
           </button>
-          <Link href="/admin/listings" className="rounded-full border border-ink/20 px-6 py-3 text-sm font-bold hover:bg-ink/5">
+          <Link
+            href="/admin/listings"
+            className="rounded-full border border-ink/20 px-6 py-3 text-sm font-bold hover:bg-ink/5"
+          >
             إلغاء
           </Link>
           {recoverId && (
-            <Link href={`/admin/listings/${recoverId}/edit`} className="text-sm text-gold underline">
+            <Link
+              href={`/admin/listings/${recoverId}/edit`}
+              className="text-sm text-gold underline"
+            >
               فتح العرض المحفوظ
             </Link>
           )}

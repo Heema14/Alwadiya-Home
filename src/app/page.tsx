@@ -59,7 +59,7 @@ function SitePage({
             <div className="mt-10 text-center">
               <Link
                 href="/listings"
-                className="inline-block rounded-full bg-ink px-8 py-3 font-bold text-gold-light hover:bg-charcoal"
+                className="inline-block rounded-full bg-ink px-8 py-3 font-bold text-gold-light hover:bg-charcoal transition-all hover:scale-105"
               >
                 عرض كل العروض
               </Link>

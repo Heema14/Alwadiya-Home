@@ -15,3 +15,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Documentation and Graphify upkeep
+
+After every project change, update `README.md` so it describes any changed routes, features, setup steps, database schema, or required migrations.
+
+After every project change, regenerate all three Graphify artifacts in `graphify-out/` (`graph.json`, `graph.html`, and `GRAPH_REPORT.md`) with the Graphify generator when it is available. Do not hand-edit generated graph data to imply a fresh analysis. If the generator is unavailable, update the report with the current documented changes and clearly mark the graph and HTML as needing regeneration.
+
+For local Graphify refreshes, use the project command `npm run graphify:update` after every implementation or documentation change. It requires the Graphify CLI (`uv tool install graphifyy`) on the developer machine. Keep `graphify-out/` ignored by Git. If the command is unavailable, update the README and report the blocker without presenting the old graph as refreshed.

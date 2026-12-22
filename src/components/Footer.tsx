@@ -1,5 +1,12 @@
 import Image from "next/image";
-import { OFFICES, displayWhatsapp, whatsappLink, type Contact } from "@/lib/contact";
+import Link from "next/link";
+import {
+  OFFICES,
+  displayWhatsapp,
+  whatsappLink,
+  type Contact,
+} from "@/lib/contact";
+import { TrackedWhatsAppLink } from "./TrackedWhatsAppLink";
 
 export function Footer({ contact }: { contact: Contact }) {
   return (
@@ -8,11 +15,20 @@ export function Footer({ contact }: { contact: Contact }) {
         <div>
           <div className="flex items-center gap-3">
             <Image src="/logo.webp" alt="" width={48} height={51} />
-            <span className="text-xl font-bold text-gold-light">الوادية هوم</span>
+            <span className="text-xl font-bold text-gold-light">
+              الوادية هوم
+            </span>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-white/60">
             استثمار، تسويق عقاري، مقاولات، واستشارات هندسية.
           </p>
+          <Link
+            href="/admin/login"
+            className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-sm font-medium text-gold-light transition hover:border-gold hover:bg-gold/10"
+          >
+            <span aria-hidden="true">●</span>
+            لوحة التحكم
+          </Link>
         </div>
 
         <div>
@@ -31,17 +47,22 @@ export function Footer({ contact }: { contact: Contact }) {
           <h3 className="font-bold text-gold-light">تواصل معنا</h3>
           <ul className="mt-4 space-y-3 text-sm">
             <li>
-              <a
+              <TrackedWhatsAppLink
+                source="footer"
                 href={whatsappLink(contact.whatsapp, "السلام عليكم")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-white/75 hover:text-gold-light"
               >
-                واتساب واتصال: <span dir="ltr">{displayWhatsapp(contact.whatsapp)}</span>
-              </a>
+                واتساب واتصال:{" "}
+                <span dir="ltr">{displayWhatsapp(contact.whatsapp)}</span>
+              </TrackedWhatsAppLink>
             </li>
             <li>
-              <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="text-white/75 hover:text-gold-light">
+              <a
+                href={`tel:${contact.phone.replace(/\s/g, "")}`}
+                className="text-white/75 hover:text-gold-light"
+              >
                 اتصال فقط: <span dir="ltr">{contact.phone}</span>
               </a>
             </li>

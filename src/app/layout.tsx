@@ -1,5 +1,6 @@
 ﻿import type { Metadata } from "next";
 import { Tajawal } from "next/font/google";
+import { BackToTop } from "@/components/BackToTop";
 import "./globals.css";
 
 const tajawal = Tajawal({
@@ -19,7 +20,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ar" dir="rtl">
-      <body className={tajawal.className}>{children}</body>
+      <body className={tajawal.className}>
+        {children}
+        <BackToTop />
+      </body>
     </html>
   );
 }

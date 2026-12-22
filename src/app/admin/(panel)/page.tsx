@@ -18,9 +18,17 @@ const statusStyle: Record<string, string> = {
   rented: "bg-stone-100 text-stone-600",
 };
 
-function StatCard({ label, value, icon }: { label: string; value: number; icon: IconName }) {
+function StatCard({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: number;
+  icon: IconName;
+}) {
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
+    <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 hover:shadow-lg transition-all">
       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold/15 text-gold">
         <Icon name={icon} className="h-6 w-6" />
       </div>
@@ -32,16 +40,27 @@ function StatCard({ label, value, icon }: { label: string; value: number; icon: 
 
 export default async function DashboardPage() {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("listings")
-    .select("id, title, deal_type, status, created_at")
-    .order("created_at", { ascending: false })
-    .limit(1000);
+  const [
+    { data, error },
+    { count: inquiriesCount, error: inquiriesError },
+    { count: whatsappClickCount, error: whatsappError },
+  ] = await Promise.all([
+    supabase
+      .from("listings")
+      .select("id, title, deal_type, status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    supabase.from("inquiries").select("id", { count: "exact", head: true }),
+    supabase.from("whatsapp_clicks").select("id", { count: "exact", head: true }),
+  ]);
 
   if (error) console.error(error);
+  if (inquiriesError) console.error("count inquiries:", inquiriesError);
+  if (whatsappError) console.error("count WhatsApp clicks:", whatsappError);
   const listings = data ?? [];
 
-  const count = (...s: string[]) => listings.filter((l) => s.includes(l.status)).length;
+  const count = (...s: string[]) =>
+    listings.filter((l) => s.includes(l.status)).length;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -59,21 +78,37 @@ export default async function DashboardPage() {
         </Link>
       </div>
 
-      {error && (
-        <p className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">تعذر تحميل البيانات، حاول مرة ثانية.</p>
+      {(error || inquiriesError || whatsappError) && (
+        <p className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+          تعذر تحميل بعض الإحصائيات. تأكد من تشغيل ملفات قاعدة البيانات المطلوبة.
+        </p>
       )}
 
-      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-3 2xl:grid-cols-6">
         <StatCard label="إجمالي العروض" value={listings.length} icon="list" />
         <StatCard label="متاحة" value={count("available")} icon="check" />
         <StatCard label="محجوزة" value={count("reserved")} icon="clock" />
-        <StatCard label="مباعة أو مؤجرة" value={count("sold", "rented")} icon="tag" />
+        <StatCard
+          label="مباعة أو مؤجرة"
+          value={count("sold", "rented")}
+          icon="tag"
+        />
+        <StatCard label="استفسارات العملاء" value={inquiriesCount ?? 0} icon="message" />
+        <StatCard label="نقرات فتح واتساب" value={whatsappClickCount ?? 0} icon="external" />
       </div>
+      <p className="mt-3 text-xs leading-5 text-ink/50">
+        عدّاد واتساب يسجل الضغط على أزرار واتساب في الموقع، ولا يستطيع تأكيد إرسال الرسالة داخل واتساب.
+      </p>
 
       <section className="mt-10 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 lg:p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">آخر العروض المضافة</h2>
-          <Link href="/admin/listings" className="text-sm text-gold hover:underline">كل العروض</Link>
+          <Link
+            href="/admin/listings"
+            className="text-sm text-gold hover:underline"
+          >
+            كل العروض
+          </Link>
         </div>
 
         {listings.length === 0 ? (
@@ -83,13 +118,23 @@ export default async function DashboardPage() {
         ) : (
           <ul className="mt-4 divide-y divide-line">
             {listings.slice(0, 5).map((l) => (
-              <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+              <li
+                key={l.id}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
+              >
                 <span className="w-14 text-sm text-ink/40">#{l.id}</span>
-                <Link href={`/admin/listings/${l.id}/edit`} className="min-w-0 flex-1 truncate font-medium hover:text-gold">{l.title}</Link>
+                <Link
+                  href={`/admin/listings/${l.id}/edit`}
+                  className="min-w-0 flex-1 truncate font-medium hover:text-gold"
+                >
+                  {l.title}
+                </Link>
                 <span className="rounded-full bg-gold/15 px-3 py-1 text-xs font-bold text-gold">
                   {dealTypes[l.deal_type]}
                 </span>
-                <span className={`rounded-full px-3 py-1 text-xs font-bold ${statusStyle[l.status] ?? ""}`}>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${statusStyle[l.status] ?? ""}`}
+                >
                   {statuses[l.status]}
                 </span>
                 <span className="w-32 text-end text-sm text-ink/50">

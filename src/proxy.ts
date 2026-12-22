@@ -16,7 +16,11 @@ export async function proxy(request: NextRequest) {
           list.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request });
           list.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, { ...options, httpOnly: true, secure: process.env.NODE_ENV === "production" }),
+            response.cookies.set(name, value, {
+              ...options,
+              httpOnly: true,
+              secure: process.env.NODE_ENV === "production",
+            }),
           );
         },
       },

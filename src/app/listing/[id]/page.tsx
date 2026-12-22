@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getContact, getListing, imageUrl } from "@/lib/data";
+import { getContact, getListing, getSimilarListings, imageUrl } from "@/lib/data";
 import { thumbUrl } from "@/lib/images";
 import { formatArea, formatPrice } from "@/lib/format";
 import {
@@ -17,6 +17,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Gallery } from "@/components/Gallery";
 import { ContactActions } from "@/components/ContactActions";
+import { ShareListing } from "@/components/ShareListing";
+import { ListingCard } from "@/components/ListingCard";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -85,6 +87,8 @@ async function ListingContent({ params }: Props) {
   }
   if (!listing) notFound();
 
+  const { items: similarListings } = await getSimilarListings(listing, 4);
+
   const urls = listing.listing_images.map((img) => imageUrl(img.path));
   const location = [governorates[listing.governorate], listing.neighborhood]
     .filter(Boolean)
@@ -136,7 +140,14 @@ async function ListingContent({ params }: Props) {
           )}
         </div>
         <h1 className="mt-3 text-3xl font-bold md:text-4xl">{listing.title}</h1>
-        <p className="mt-2 text-ink/60">{location}</p>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-ink/60">{location}</p>
+          <ShareListing
+            title={listing.title}
+            image={urls[0]}
+            summary={`${dealTypes[listing.deal_type]} · ${propertyTypes[listing.property_type]} · ${location} · ${formatArea(listing.area_m2)} · ${formatPrice(listing.price, listing.price_period)} · رقم العرض ${listing.id}`}
+          />
+        </div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-3">
           <div className="lg:col-span-2">
@@ -181,16 +192,37 @@ async function ListingContent({ params }: Props) {
       </main>
 
       {/* شريط ثابت بأسفل الشاشة على الموبايل: السعر وزر الواتس دايماً ظاهرين */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white px-4 py-3 lg:hidden">
-        <p className="text-lg font-bold text-gold">
-          {formatPrice(listing.price, listing.price_period)}
-        </p>
+      {similarListings.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pb-12 pt-2 lg:pb-16" aria-labelledby="similar-listings-title">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold text-gold">اختيارات قريبة</p>
+              <h2 id="similar-listings-title" className="mt-1 text-2xl font-bold md:text-3xl">عقارات مشابهة قد تعجبك</h2>
+              <p className="mt-2 text-sm text-ink/60">عروض أخرى للبيع أو الإيجار قريبة من مواصفات هذا العقار.</p>
+            </div>
+            <Link href="/listings" className="text-sm font-bold text-ink transition hover:text-gold">مشاهدة كل العروض ←</Link>
+          </div>
+          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {similarListings.map((similar) => <ListingCard key={similar.id} listing={similar} whatsapp={contact.whatsapp} />)}
+          </ul>
+        </section>
+      )}
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-white/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(12,12,12,0.08)] backdrop-blur-xl lg:hidden">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-ink/50">السعر</p>
+            <p className="truncate text-base font-bold leading-6 text-ink sm:text-lg">
+              {formatPrice(listing.price, listing.price_period)}
+            </p>
+          </div>
         <ContactActions
           contact={contact}
           id={listing.id}
           title={listing.title}
           compact
         />
+        </div>
       </div>
 
       <Footer contact={contact} />

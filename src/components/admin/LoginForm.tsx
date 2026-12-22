@@ -12,7 +12,7 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded-xl bg-ink py-3 font-bold text-gold-light transition hover:bg-charcoal disabled:opacity-60"
+      className="cursor-pointer w-full rounded-xl bg-ink py-3 font-bold text-gold-light transition hover:bg-charcoal disabled:opacity-60"
     >
       {pending ? "جاري الدخول..." : "تسجيل الدخول"}
     </button>
@@ -29,7 +29,10 @@ export function LoginForm() {
   return (
     <form action={formAction} className="space-y-5">
       {state?.error && (
-        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
           {state.error}
         </p>
       )}
@@ -55,6 +58,7 @@ export function LoginForm() {
             type={show ? "text" : "password"}
             dir="ltr"
             required
+            placeholder="••••••••"
             autoComplete="current-password"
             className={`${input} pe-12`}
           />
@@ -62,7 +66,7 @@ export function LoginForm() {
             type="button"
             onClick={() => setShow(!show)}
             aria-label={show ? "إخفاء كلمة السر" : "إظهار كلمة السر"}
-            className="absolute end-3 top-1/2 mt-0.5 -translate-y-1/2 text-ink/40 hover:text-ink"
+            className="cursor-pointer absolute inset-s-3 top-1/2 mt-0.5 -translate-y-1/2 text-ink/40 hover:text-ink"
           >
             <Icon name="eye" />
           </button>

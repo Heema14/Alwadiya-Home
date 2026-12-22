@@ -70,6 +70,14 @@ create table public.inquiries (
   created_at timestamptz not null default now()
 );
 
+-- 4b) نقرات التحويل إلى واتساب من أزرار الموقع (لا تثبت إرسال الرسالة)
+create table public.whatsapp_clicks (
+  id         bigint generated always as identity primary key,
+  listing_id bigint references public.listings(id) on delete set null,
+  source     text not null check (source in ('listing','hero','header','footer','floating')),
+  created_at timestamptz not null default now()
+);
+
 -- 5) الإعدادات (صف واحد)
 create table public.settings (
   id              int primary key default 1 check (id = 1),
@@ -78,18 +86,39 @@ create table public.settings (
 );
 insert into public.settings default values;
 
+-- 6) الأسئلة الشائعة
+create table public.faqs (
+  id bigint generated always as identity primary key,
+  question text not null check (char_length(question) between 5 and 240),
+  answer text not null check (char_length(answer) between 5 and 2000),
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+insert into public.faqs (question, answer, sort_order) values
+  ('كيف أستفسر عن عقار معروض؟', 'افتح صفحة العقار واستخدم زر التواصل أو واتساب، أو تواصل معنا مباشرة من صفحة التواصل.', 1),
+  ('هل يمكنني طلب تفاصيل إضافية عن العقار؟', 'نعم، أرسل رقم العرض أو رابطه عبر الهاتف أو واتساب وسيقوم فريقنا بمساعدتك.', 2),
+  ('كيف أعرض عقاري للبيع أو الإيجار؟', 'تواصل مع فريق الوادية هوم عبر الهاتف أو واتساب لمناقشة تفاصيل العقار وخطوات عرضه.', 3),
+  ('هل الأسعار والمساحات قابلة للتأكيد؟', 'المعلومات المعروضة للتعريف بالعقار. يرجى التواصل معنا لتأكيد السعر والتفاصيل والتوفر قبل اتخاذ القرار.', 4),
+  ('أين تقع مكاتب الوادية هوم؟', 'لدينا مكاتب في غزة والنصيرات. تجد العناوين ومعلومات الاتصال في صفحة تواصل معنا.', 5);
+
 -- 6) الصلاحيات
-grant select on public.listings, public.listing_images, public.settings to anon, authenticated;
+grant select on public.listings, public.listing_images, public.settings, public.faqs to anon, authenticated;
 grant insert on public.inquiries to anon, authenticated;
+grant insert on public.whatsapp_clicks to anon, authenticated;
+grant select on public.whatsapp_clicks to authenticated;
 grant insert, update, delete on public.listings, public.listing_images to authenticated;
 grant select, delete on public.inquiries to authenticated;
 grant update on public.settings to authenticated;
+grant insert, update, delete on public.faqs to authenticated;
+grant usage, select on sequence public.faqs_id_seq to authenticated;
 
 alter table public.admins         enable row level security;
 alter table public.listings       enable row level security;
 alter table public.listing_images enable row level security;
 alter table public.inquiries      enable row level security;
+alter table public.whatsapp_clicks enable row level security;
 alter table public.settings       enable row level security;
+alter table public.faqs           enable row level security;
 
 create policy "read listings" on public.listings for select using (true);
 create policy "admin listings" on public.listings for all to authenticated
@@ -103,8 +132,15 @@ create policy "send inquiry" on public.inquiries for insert to anon, authenticat
 create policy "admin read inquiries" on public.inquiries for select to authenticated using (public.is_admin());
 create policy "admin delete inquiries" on public.inquiries for delete to authenticated using (public.is_admin());
 
+create policy "track whatsapp handoff" on public.whatsapp_clicks for insert to anon, authenticated with check (true);
+create policy "admin read whatsapp clicks" on public.whatsapp_clicks for select to authenticated using (public.is_admin());
+
 create policy "read settings" on public.settings for select using (true);
 create policy "admin settings" on public.settings for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+create policy "read faqs" on public.faqs for select using (true);
+create policy "admin manage faqs" on public.faqs for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
 -- 7) مخزن الصور

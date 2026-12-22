@@ -41,6 +41,18 @@ export type ListingDetail = {
   listing_images: ListingImage[];
 };
 
+export type Faq = { id: number; question: string; answer: string; sort_order: number };
+
+export const getFaqs = cache(async () => {
+  const { data, error } = await supabase
+    .from("faqs")
+    .select("id, question, answer, sort_order")
+    .order("sort_order", { ascending: true })
+    .order("id", { ascending: true });
+  if (error) console.error("get FAQs:", error.message);
+  return { items: (data ?? []) as Faq[], failed: Boolean(error) };
+});
+
 export { imageUrl } from "./images";
 
 // cache: الصفحة وعنوان المعاينة بيطلبوا نفس العرض، فبنجيبه مرة وحدة بكل طلب
@@ -96,4 +108,41 @@ export async function getListings(filters: Filters = {}, limit = 60) {
     listing_images: [...l.listing_images].sort((a, b) => a.sort_order - b.sort_order),
   }));
   return { items, failed: Boolean(error) };
+}
+
+// عروض متاحة قريبة من العقار الحالي، مرتبة بحسب تشابه النوع والمنطقة والسعر.
+export async function getSimilarListings(current: ListingDetail, limit = 4) {
+  const { data, error } = await supabase
+    .from("listings")
+    .select(CARD_COLUMNS)
+    .eq("status", "available")
+    .eq("deal_type", current.deal_type)
+    .neq("id", current.id)
+    .order("is_featured", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(60);
+
+  if (error) console.error(error);
+
+  const candidates = ((data ?? []) as Listing[]).map((listing, index) => ({
+    listing: {
+      ...listing,
+      listing_images: [...listing.listing_images].sort(
+        (a, b) => a.sort_order - b.sort_order,
+      ),
+    },
+    index,
+    score:
+      (listing.property_type === current.property_type ? 8 : 0) +
+      (listing.governorate === current.governorate ? 4 : 0) +
+      (listing.neighborhood && listing.neighborhood === current.neighborhood ? 3 : 0) +
+      (listing.bedrooms !== null && listing.bedrooms === current.bedrooms ? 1 : 0) +
+      (listing.price !== null && current.price !== null &&
+      Math.abs(listing.price - current.price) / Math.max(current.price, 1) <= 0.3
+        ? 1
+        : 0),
+  }));
+
+  candidates.sort((a, b) => b.score - a.score || a.index - b.index);
+  return { items: candidates.slice(0, limit).map(({ listing }) => listing), failed: Boolean(error) };
 }

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "graphify:update": "graphify extract . --code-only && graphify cluster-only . --no-label && graphify export html"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

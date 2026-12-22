@@ -11,14 +11,21 @@ export function Services() {
     <section id="services" className="bg-ink py-16 text-white">
       <div className="mx-auto max-w-6xl px-4">
         <h2 className="text-3xl font-bold text-gold-light">خدماتنا</h2>
-        <p className="mt-2 text-white/60">وغيرها من الخدمات المتعلقة بالعقار.</p>
+        <p className="mt-2 text-white/60">
+          وغيرها من الخدمات المتعلقة بالعقار.
+        </p>
 
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {services.map((s, i) => (
-            <li key={s.title} className="rounded-2xl border border-gold/25 bg-charcoal p-6">
+            <li
+              key={s.title}
+              className="rounded-2xl border border-gold/25 bg-charcoal hover:border-gold transition-all p-6"
+            >
               <span className="text-sm font-bold text-gold">0{i + 1}</span>
               <h3 className="mt-3 text-xl font-bold">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/65">{s.text}</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/65">
+                {s.text}
+              </p>
             </li>
           ))}
         </ul>

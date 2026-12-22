@@ -52,7 +52,7 @@ export function FiltersForm({ filters }: { filters: Filters }) {
         </label>
 
         <div className="flex items-end gap-3 sm:col-span-2">
-          <button type="submit" className="flex-1 rounded-full bg-ink py-2.5 text-sm font-bold text-gold-light hover:bg-charcoal">
+          <button type="submit" className="flex-1 rounded-full bg-ink py-2.5 text-sm font-bold text-gold-light cursor-pointer hover:bg-charcoal">
             بحث
           </button>
           <Link href="/listings" className="rounded-full border border-ink/20 px-6 py-2.5 text-sm font-bold hover:bg-ink/5">

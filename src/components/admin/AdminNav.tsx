@@ -13,6 +13,8 @@ const items: { href: string; label: string; icon: IconName; match: (p: string) =
     icon: "list",
     match: (p) => p.startsWith("/admin/listings") && p !== "/admin/listings/new",
   },
+  { href: "/admin/inquiries", label: "الاستفسارات", icon: "message", match: (p) => p.startsWith("/admin/inquiries") },
+  { href: "/admin/faqs", label: "الأسئلة الشائعة", icon: "message", match: (p) => p.startsWith("/admin/faqs") },
   { href: "/admin/listings/new", label: "إضافة عرض", icon: "plus", match: (p) => p === "/admin/listings/new" },
   { href: "/admin/settings", label: "الإعدادات", icon: "settings", match: (p) => p === "/admin/settings" },
 ];

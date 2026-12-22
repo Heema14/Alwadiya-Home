@@ -5,6 +5,7 @@ import { governorates, propertyTypes } from "@/lib/labels";
 import { whatsappLink } from "@/lib/contact";
 import type { Listing } from "@/lib/data";
 import { thumbUrl } from "@/lib/images";
+import { TrackedWhatsAppLink } from "./TrackedWhatsAppLink";
 
 export function ListingCard({ listing, whatsapp }: { listing: Listing; whatsapp: string }) {
   const cover = listing.listing_images[0];
@@ -59,14 +60,16 @@ export function ListingCard({ listing, whatsapp }: { listing: Listing; whatsapp:
           >
             التفاصيل
           </Link>
-          <a
+          <TrackedWhatsAppLink
+            source="listing"
+            listingId={listing.id}
             href={whatsappLink(whatsapp, message)}
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-full bg-ink py-2.5 text-center text-sm font-bold text-gold-light transition hover:bg-charcoal"
           >
             واتساب
-          </a>
+          </TrackedWhatsAppLink>
         </div>
         <p className="mt-2 text-center text-xs text-ink/40">رقم العرض: {listing.id}</p>
       </div>
