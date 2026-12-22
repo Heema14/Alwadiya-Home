@@ -73,14 +73,14 @@ export function ContactActions({ contact, id, title, compact = false }: Props) {
           <button
             type="button"
             onClick={() => setFormOpen(true)}
-            className="h-11 rounded-full bg-gold px-4 text-sm font-bold text-ink shadow-sm transition hover:bg-gold-light sm:px-5"
+            className="h-11 rounded-full bg-gold px-4 text-sm font-bold text-ink shadow-sm transition hover:bg-gold-light sm:px-5 cursor-pointer"
           >
             استفسر عبر واتساب
           </button>
         </div>
 
         {formOpen && (
-          <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/55 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setFormOpen(false); }}>
+          <div className="fixed inset-0 z-60 flex items-end justify-center bg-ink/55 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setFormOpen(false); }}>
             <section role="dialog" aria-modal="true" aria-labelledby="inquiry-dialog-title" className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-cream p-5 shadow-2xl sm:rounded-3xl sm:p-7">
               <div className="mb-5 flex items-start justify-between gap-4">
                 <div>

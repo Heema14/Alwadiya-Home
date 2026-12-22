@@ -32,9 +32,8 @@ export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
             href={item.href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
-              active ? "bg-gold/15 text-gold-light" : "text-white/75 hover:bg-white/5 hover:text-white"
-            }`}
+            className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${active ? "bg-gold/15 text-gold-light" : "text-white/75 hover:bg-white/5 hover:text-white"
+              }`}
           >
             <Icon name={item.icon} />
             {item.label}

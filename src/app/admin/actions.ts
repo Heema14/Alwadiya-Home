@@ -16,7 +16,7 @@ export async function checkAdminIdleSession() {
   const { cookies } = await import("next/headers");
   const cookieStore = await cookies();
   const lastActivity = Number(cookieStore.get(ADMIN_ACTIVITY_COOKIE)?.value);
-  if (!Number.isFinite(lastActivity) || Date.now() - lastActivity > ADMIN_IDLE_TIMEOUT_MS) {
+  if (!Number.isFinite(lastActivity) || Date.now() - lastActivity >= ADMIN_IDLE_TIMEOUT_MS) {
     await supabase.auth.signOut();
     cookieStore.delete(ADMIN_ACTIVITY_COOKIE);
     return { expired: true };

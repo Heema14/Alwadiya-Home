@@ -25,7 +25,7 @@ export function FaqList({ items }: { items: Faq[] }) {
                 <span aria-hidden="true" className={`text-xl text-gold transition-transform ${open ? "rotate-45" : ""}`}>＋</span>
               </button>
             </h2>
-            {open && <div id={`faq-answer-${item.id}`} className="border-t border-line px-5 pb-5 pt-4 ps-[4.75rem] text-sm leading-7 text-ink/70 sm:px-6 sm:ps-[5.25rem]">{item.answer}</div>}
+            {open && <div id={`faq-answer-${item.id}`} className="border-t border-line px-5 pb-5 pt-4 ps-19 text-sm leading-7 text-ink/70 sm:px-6 sm:ps-21">{item.answer}</div>}
           </article>
         );
       })}

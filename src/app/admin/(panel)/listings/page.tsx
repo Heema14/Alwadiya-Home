@@ -54,9 +54,8 @@ export default async function AdminListingsPage({ searchParams }: Props) {
             key={key}
             href={key ? `/admin/listings?status=${key}` : "/admin/listings"}
             aria-current={filter === key ? "page" : undefined}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-              filter === key ? "bg-ink text-gold-light" : "bg-white text-ink/70 ring-1 ring-black/5 hover:bg-gold/10"
-            }`}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${filter === key ? "bg-ink text-gold-light" : "bg-white text-ink/70 ring-1 ring-black/5 hover:bg-gold/10"
+              }`}
           >
             {label}
           </Link>

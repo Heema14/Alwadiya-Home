@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { FaqList } from "@/components/FaqList";
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   description: "إجابات عن الاستفسار عن العقارات وعرضها والتواصل مع الوادية هوم.",
 };
 
-export default async function FaqPage() {
+async function FaqContent() {
   const [contact, { items, failed }] = await Promise.all([getContact(), getFaqs()]);
 
   return (
@@ -44,5 +45,13 @@ export default async function FaqPage() {
       </main>
       <Footer contact={contact} />
     </>
+  );
+}
+
+export default function FaqPage() {
+  return (
+    <Suspense fallback={<main className="grid min-h-[65vh] place-items-center bg-cream px-4 text-sm text-ink/60">جارٍ تحميل الأسئلة الشائعة…</main>}>
+      <FaqContent />
+    </Suspense>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   description: "تواصل مع فريق الوادية هوم للاستفسار عن العقارات والأراضي للبيع والإيجار في قطاع غزة.",
 };
 
-export default async function ContactPage() {
+async function ContactContent() {
   const contact = await getContact();
 
   return (
@@ -101,5 +102,13 @@ export default async function ContactPage() {
       </main>
       <Footer contact={contact} />
     </>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <Suspense fallback={<main className="grid min-h-[65vh] place-items-center bg-cream px-4 text-sm text-ink/60">جارٍ تحميل بيانات التواصل…</main>}>
+      <ContactContent />
+    </Suspense>
   );
 }

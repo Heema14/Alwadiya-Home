@@ -10,7 +10,8 @@ export const DEFAULT_CONTACT: Contact = {
 export const OFFICES = [
   {
     name: "مكتب غزة",
-    address: "حي الرمال – مفترق اتحاد الكنائس – عمارة أبو العوف – الطابق الثاني",
+    address:
+      "حي الرمال – مفترق اتحاد الكنائس – عمارة أبو العوف – الطابق الثاني",
   },
   {
     name: "مكتب النصيرات",
@@ -32,5 +33,7 @@ export function whatsappLink(number: string, message: string) {
 
 export function displayWhatsapp(number: string) {
   const d = toWhatsappDigits(number);
-  return d.length === 12 ? `+${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6, 9)} ${d.slice(9)}` : `+${d}`;
+  return d.length === 12
+    ? `+${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6, 9)} ${d.slice(9)}`
+    : `+${d}`;
 }

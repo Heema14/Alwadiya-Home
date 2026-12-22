@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LoginForm } from "@/components/admin/LoginForm";
 
-type LoginPageProps = { searchParams: Promise<{ expired?: string }> };
+type LoginPageProps = { searchParams: Promise<{ expired?: string; password_changed?: string; sessions_warning?: string }> };
 
 export const metadata: Metadata = {
   title: "تسجيل الدخول | الوادية هوم",
@@ -21,8 +21,8 @@ async function AlreadySignedIn() {
   return null;
 }
 
-export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const { expired } = await searchParams;
+async function LoginContent({ searchParams }: LoginPageProps) {
+  const { expired, password_changed, sessions_warning } = await searchParams;
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       <section className="relative flex flex-col items-center justify-center overflow-hidden bg-ink px-6 py-12 text-center text-white lg:py-0">
@@ -53,6 +53,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               انتهت الجلسة بسبب عدم وجود نشاط لمدة 10 دقائق. سجّل الدخول للمتابعة.
             </p>
           )}
+          {password_changed === "1" && (
+            <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-800">
+              تم تغيير كلمة المرور وتسجيل خروجك. استخدم كلمة المرور الجديدة لتسجيل الدخول.
+            </p>
+          )}
+          {sessions_warning === "1" && (
+            <p role="alert" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-800">
+              تم إنهاء جلستك الحالية، لكن تعذر تأكيد إنهاء الجلسات الأخرى. راجع الجلسات من Supabase Auth.
+            </p>
+          )}
 
           <div className="mt-8">
             <LoginForm />
@@ -71,5 +81,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <AlreadySignedIn />
       </Suspense>
     </main>
+  );
+}
+
+export default function LoginPage({ searchParams }: LoginPageProps) {
+  return (
+    <Suspense fallback={<main className="grid min-h-screen place-items-center bg-cream text-sm text-ink/60">جارٍ تحميل صفحة الدخول…</main>}>
+      <LoginContent searchParams={searchParams} />
+    </Suspense>
   );
 }

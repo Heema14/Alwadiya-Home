@@ -3,44 +3,63 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/supabase/admin";
 
-function readText(formData: FormData, key: string) {
-  return String(formData.get(key) ?? "").trim();
-}
+export type FaqDraft = { id: number | null; question: string; answer: string; sort_order: number };
+type SaveFaqsResult = { error: string; saved?: never; items?: never } | { saved: true; items: FaqDraft[]; error?: never };
 
-export async function saveFaq(formData: FormData) {
+export async function saveFaqs(items: FaqDraft[]): Promise<SaveFaqsResult> {
   const supabase = await requireAdmin();
-  const idValue = readText(formData, "id");
-  const question = readText(formData, "question");
-  const answer = readText(formData, "answer");
-  const sortOrder = Number(readText(formData, "sort_order") || 0);
+  if (!Array.isArray(items) || items.length > 100) return { error: "عدد الأسئلة غير صالح." };
 
-  if (question.length < 5 || question.length > 240 || answer.length < 5 || answer.length > 2000) {
-    throw new Error("تحقق من طول السؤال والجواب قبل الحفظ.");
+  const cleaned = items
+    .map((item) => ({
+      id: item.id,
+      question: String(item.question ?? "").trim(),
+      answer: String(item.answer ?? "").trim(),
+      sort_order: Number(item.sort_order),
+    }))
+    .filter((item) => item.id !== null || item.question || item.answer);
+
+  for (const item of cleaned) {
+    if (item.question.length < 5 || item.question.length > 240 || item.answer.length < 5 || item.answer.length > 2000) {
+      return { error: "تحقق من أن كل سؤال وإجابة مكتملان وبالطول المناسب." };
+    }
+    if (!Number.isInteger(item.sort_order) || item.sort_order < 0) return { error: "ترتيب أحد الأسئلة غير صالح." };
   }
-  if (!Number.isInteger(sortOrder) || sortOrder < 0) throw new Error("ترتيب السؤال غير صالح.");
 
-  const payload = { question, answer, sort_order: sortOrder };
-  const result = idValue
-    ? await supabase.from("faqs").update(payload).eq("id", Number(idValue))
-    : await supabase.from("faqs").insert(payload);
-
-  if (result.error) {
-    console.error("save FAQ:", result.error.message);
-    throw new Error("تعذر حفظ السؤال. تأكد من تطبيق ترحيل قاعدة البيانات.");
+  const savedItems: FaqDraft[] = [];
+  for (const item of cleaned) {
+    const payload = { question: item.question, answer: item.answer, sort_order: item.sort_order };
+    if (item.id === null) {
+      const { data, error } = await supabase.from("faqs").insert(payload).select("id").single();
+      if (error || !data) {
+        console.error("save FAQ:", error?.message);
+        return { error: "تعذر حفظ الأسئلة. تأكد من تطبيق ترحيل قاعدة البيانات." };
+      }
+      savedItems.push({ ...payload, id: data.id });
+    } else {
+      const { error } = await supabase.from("faqs").update(payload).eq("id", item.id);
+      if (error) {
+        console.error("save FAQ:", error.message);
+        return { error: "تعذر حفظ الأسئلة. تأكد من تطبيق ترحيل قاعدة البيانات." };
+      }
+      savedItems.push({ ...payload, id: item.id });
+    }
   }
+
   revalidatePath("/faq");
   revalidatePath("/admin/faqs");
+  return { saved: true, items: savedItems };
 }
 
-export async function deleteFaq(formData: FormData) {
+export async function deleteFaq(id: number) {
   const supabase = await requireAdmin();
-  const id = Number(readText(formData, "id"));
-  if (!Number.isInteger(id) || id < 1) throw new Error("رقم السؤال غير صالح.");
+  if (!Number.isInteger(id) || id < 1) return { error: "رقم السؤال غير صالح." };
   const { error } = await supabase.from("faqs").delete().eq("id", id);
   if (error) {
     console.error("delete FAQ:", error.message);
-    throw new Error("تعذر حذف السؤال.");
+    return { error: "تعذر حذف السؤال." };
   }
   revalidatePath("/faq");
   revalidatePath("/admin/faqs");
+  return { deleted: true };
 }

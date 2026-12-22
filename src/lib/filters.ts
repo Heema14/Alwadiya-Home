@@ -16,7 +16,9 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 // بيقبل أرقام عربية (٣٠٠٠٠) وفواصل، ويرجّع undefined إذا مش رقم صحيح
 export function toNumber(v: string | undefined) {
   if (!v) return undefined;
-  const latin = v.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[,٬\s]/g, "");
+  const latin = v
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[,٬\s]/g, "");
   const n = Number(latin);
   return Number.isFinite(n) && n >= 0 ? n : undefined;
 }

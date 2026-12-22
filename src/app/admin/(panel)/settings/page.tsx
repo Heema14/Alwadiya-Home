@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_CONTACT } from "@/lib/contact";
 import { SettingsForm } from "@/components/admin/SettingsForm";
+import { ChangePasswordForm } from "@/components/admin/ChangePasswordForm";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -17,6 +18,14 @@ export default async function SettingsPage() {
           phone={data?.phone_number || DEFAULT_CONTACT.phone}
         />
       </div>
+
+      <section className="mt-8 rounded-2xl border border-line bg-white p-6 shadow-sm" aria-labelledby="change-password-title">
+        <div className="mb-6">
+          <h2 id="change-password-title" className="text-xl font-bold">تغيير كلمة مرور الأدمن</h2>
+          <p className="mt-2 text-sm leading-6 text-ink/60">نطلب كلمة المرور الحالية قبل اعتماد أي تغيير، وننهي الجلسات الأخرى بعد نجاحه.</p>
+        </div>
+        <ChangePasswordForm />
+      </section>
     </div>
   );
 }

@@ -27,7 +27,7 @@ export default async function AdminInquiriesPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl shadow-ink/10 sm:p-8">
-        <div className="pointer-events-none absolute -end-8 -top-12 h-48 w-48 rounded-full bg-gold/10 blur-2xl" />
+        <div className="pointer-events-none absolute -inset-e-8 -top-12 h-48 w-48 rounded-full bg-gold/10 blur-2xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-5">
           <div>
             <p className="text-sm font-medium text-gold-light">صندوق التواصل</p>
@@ -75,7 +75,7 @@ export default async function AdminInquiriesPage() {
 
             return (
               <li key={inquiry.id} className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm transition hover:shadow-md">
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line/70 bg-gradient-to-l from-cream to-white px-5 py-4 sm:px-6">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line/70 bg-linear-to-l from-cream to-white px-5 py-4 sm:px-6">
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gold/15 text-gold">
                       <Icon name="user" className="h-5 w-5" />

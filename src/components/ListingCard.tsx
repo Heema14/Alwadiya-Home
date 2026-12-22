@@ -15,24 +15,24 @@ export function ListingCard({ listing, whatsapp }: { listing: Listing; whatsapp:
     <li className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:shadow-lg">
       {/* صورة الغلاف: أول صورة للعرض، وبدونها بيطلع اللوجو */}
       <Link href={`/listing/${listing.id}`} className="relative block">
-        <div className="relative flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-charcoal to-ink">
+        <div className="relative flex aspect-4/3 items-center justify-center bg-linear-to-br from-charcoal to-ink">
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={thumbUrl(cover.path)} alt={listing.title} loading="lazy" className="h-full w-full object-cover" />
           ) : (
             <Image src="/logo.webp" alt="" width={72} height={77} className="opacity-25" />
           )}
-        <span className="absolute end-3 top-3 rounded-full bg-gold px-3 py-1 text-xs font-bold text-ink">
-          {listing.deal_type === "sale" ? "للبيع" : "للإيجار"}
-        </span>
-        <span className="absolute start-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
-          {propertyTypes[listing.property_type] ?? "عقار"}
-        </span>
-        {listing.listing_images.length > 1 && (
-          <span className="absolute bottom-3 end-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
-            {listing.listing_images.length} صور
+          <span className="absolute inset-e-3 top-3 rounded-full bg-gold px-3 py-1 text-xs font-bold text-ink">
+            {listing.deal_type === "sale" ? "للبيع" : "للإيجار"}
           </span>
-        )}
+          <span className="absolute inset-s-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
+            {propertyTypes[listing.property_type] ?? "عقار"}
+          </span>
+          {listing.listing_images.length > 1 && (
+            <span className="absolute bottom-3 inset-e-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
+              {listing.listing_images.length} صور
+            </span>
+          )}
         </div>
       </Link>
 

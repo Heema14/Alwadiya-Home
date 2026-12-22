@@ -1,5 +1,12 @@
 import { toNumber } from "./filters";
-import { conditions, dealTypes, governorates, ownerships, propertyTypes, statuses } from "./labels";
+import {
+  conditions,
+  dealTypes,
+  governorates,
+  ownerships,
+  propertyTypes,
+  statuses,
+} from "./labels";
 
 // اللي بيبعته الفورم: نصوص خام، والتحقق والتحويل لأرقام بصير هون
 export type ListingInput = {
@@ -47,35 +54,47 @@ const empty = (v: string) => v.trim() === "";
 const orNull = (v: string) => (empty(v) ? null : v.trim());
 
 // بيستخدمه الفورم (قبل الإرسال) والسيرفر (الحكم النهائي، لأن الـ action أي حدا بيقدر يناديه)
-export function validateListing(i: ListingInput): { row: ListingRow } | { error: string } {
+export function validateListing(
+  i: ListingInput,
+): { row: ListingRow } | { error: string } {
   const title = i.title.trim();
-  if (title.length < 3 || title.length > 120) return { error: "العنوان لازم يكون بين 3 و120 حرف." };
-  if (!(i.deal_type in dealTypes)) return { error: "اختر نوع الصفقة (بيع أو إيجار)." };
+  if (title.length < 3 || title.length > 120)
+    return { error: "العنوان لازم يكون بين 3 و120 حرف." };
+  if (!(i.deal_type in dealTypes))
+    return { error: "اختر نوع الصفقة (بيع أو إيجار)." };
   if (!(i.property_type in propertyTypes)) return { error: "اختر نوع العقار." };
   if (!(i.governorate in governorates)) return { error: "اختر المنطقة." };
   if (!(i.status in statuses)) return { error: "حالة العرض غير صحيحة." };
-  if (i.description.length > 4000) return { error: "الوصف طويل (الحد 4000 حرف)." };
+  if (i.description.length > 4000)
+    return { error: "الوصف طويل (الحد 4000 حرف)." };
 
   let price: number | null = null;
   if (!empty(i.price)) {
     const n = toNumber(i.price);
-    if (n === undefined || n <= 0 || n > 999_999_999) return { error: "السعر لازم يكون رقم أكبر من صفر، أو اتركه فاضي." };
+    if (n === undefined || n <= 0 || n > 999_999_999)
+      return { error: "السعر لازم يكون رقم أكبر من صفر، أو اتركه فاضي." };
     price = n;
   }
 
   const isRent = i.deal_type === "rent";
-  if (isRent && !["month", "year"].includes(i.price_period)) return { error: "للإيجار اختر السعر شهري أو سنوي." };
+  if (isRent && !["month", "year"].includes(i.price_period))
+    return { error: "للإيجار اختر السعر شهري أو سنوي." };
 
   const areaInput = toNumber(i.area);
-  if (areaInput === undefined || areaInput <= 0) return { error: "اكتب المساحة (رقم أكبر من صفر)." };
-  const area_m2 = Math.round((i.area_unit === "dunam" ? areaInput * 1000 : areaInput) * 100) / 100;
-  if (area_m2 > 50_000_000) return { error: "المساحة كبيرة بشكل غير منطقي، تأكد من الرقم والوحدة." };
+  if (areaInput === undefined || areaInput <= 0)
+    return { error: "اكتب المساحة (رقم أكبر من صفر)." };
+  const area_m2 =
+    Math.round((i.area_unit === "dunam" ? areaInput * 1000 : areaInput) * 100) /
+    100;
+  if (area_m2 > 50_000_000)
+    return { error: "المساحة كبيرة بشكل غير منطقي، تأكد من الرقم والوحدة." };
 
   const isLand = i.property_type === "land";
   const count = (v: string, label: string) => {
     if (isLand || empty(v)) return null;
     const n = toNumber(v);
-    if (n === undefined || !Number.isInteger(n) || n > 50) throw new Error(`${label}: اكتب رقم صحيح من 0 إلى 50.`);
+    if (n === undefined || !Number.isInteger(n) || n > 50)
+      throw new Error(`${label}: اكتب رقم صحيح من 0 إلى 50.`);
     return n;
   };
 
@@ -83,8 +102,10 @@ export function validateListing(i: ListingInput): { row: ListingRow } | { error:
     const bedrooms = count(i.bedrooms, "غرف النوم");
     const bathrooms = count(i.bathrooms, "الحمامات");
 
-    if (!empty(i.condition) && !(i.condition in conditions)) return { error: "حالة البناء غير صحيحة." };
-    if (!empty(i.ownership) && !(i.ownership in ownerships)) return { error: "نوع الملكية غير صحيح." };
+    if (!empty(i.condition) && !(i.condition in conditions))
+      return { error: "حالة البناء غير صحيحة." };
+    if (!empty(i.ownership) && !(i.ownership in ownerships))
+      return { error: "نوع الملكية غير صحيح." };
 
     return {
       row: {

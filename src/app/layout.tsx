@@ -1,6 +1,8 @@
 ﻿import type { Metadata } from "next";
 import { Tajawal } from "next/font/google";
+import { Suspense } from "react";
 import { BackToTop } from "@/components/BackToTop";
+import { NavigationProgress } from "@/components/NavigationProgress";
 import "./globals.css";
 
 const tajawal = Tajawal({
@@ -21,6 +23,9 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl">
       <body className={tajawal.className}>
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         {children}
         <BackToTop />
       </body>

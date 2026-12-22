@@ -13,7 +13,7 @@ export function Gallery({ urls, thumbs, title }: { urls: string[]; thumbs?: stri
 
   if (count === 0) {
     return (
-      <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-gradient-to-br from-charcoal to-ink">
+      <div className="flex aspect-4/3 items-center justify-center rounded-2xl bg-linear-to-br from-charcoal to-ink">
         <Image src="/logo.webp" alt="" width={110} height={117} className="opacity-25" />
       </div>
     );
@@ -58,7 +58,7 @@ export function Gallery({ urls, thumbs, title }: { urls: string[]; thumbs?: stri
           touchStartX.current = event.touches[0].clientX;
         }}
         onTouchEnd={(event) => onTouchEnd(event.changedTouches[0].clientX)}
-        className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-charcoal outline-none focus-visible:ring-2 focus-visible:ring-gold"
+        className="relative aspect-4/3 overflow-hidden rounded-2xl bg-charcoal outline-none focus-visible:ring-2 focus-visible:ring-gold"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -72,7 +72,7 @@ export function Gallery({ urls, thumbs, title }: { urls: string[]; thumbs?: stri
           } : { transform: "scale(1)", transformOrigin: `${zoom.x}% ${zoom.y}%`, transition: "transform 180ms ease-out" }}
         />
 
-        <span className="pointer-events-none absolute bottom-3 start-3 hidden rounded-full bg-black/55 px-3 py-1.5 text-xs text-white/90 xl:block">
+        <span className="pointer-events-none absolute bottom-3 inset-s-3 hidden rounded-full bg-black/55 px-3 py-1.5 text-xs text-white/90 xl:block">
           مرّر المؤشر للتكبير
         </span>
 
@@ -82,7 +82,7 @@ export function Gallery({ urls, thumbs, title }: { urls: string[]; thumbs?: stri
               type="button"
               onClick={() => go(-1)}
               aria-label="الصورة السابقة"
-              className="absolute start-3 top-1/2 z-10 h-10 w-10 -translate-y-1/2 rounded-full bg-black/55 text-2xl leading-none text-white hover:bg-black/75"
+              className="absolute inset-s-3 top-1/2 z-10 h-10 w-10 -translate-y-1/2 rounded-full bg-black/55 text-2xl leading-none text-white hover:bg-black/75"
             >
               ›
             </button>
@@ -90,11 +90,11 @@ export function Gallery({ urls, thumbs, title }: { urls: string[]; thumbs?: stri
               type="button"
               onClick={() => go(1)}
               aria-label="الصورة التالية"
-              className="absolute end-3 top-1/2 z-10 h-10 w-10 -translate-y-1/2 rounded-full bg-black/55 text-2xl leading-none text-white hover:bg-black/75"
+              className="absolute inset-e-3 top-1/2 z-10 h-10 w-10 -translate-y-1/2 rounded-full bg-black/55 text-2xl leading-none text-white hover:bg-black/75"
             >
               ‹
             </button>
-            <span className="pointer-events-none absolute bottom-3 end-3 z-10 rounded-full bg-black/60 px-3 py-1 text-xs text-white" dir="ltr">
+            <span className="pointer-events-none absolute bottom-3 inset-e-3 z-10 rounded-full bg-black/60 px-3 py-1 text-xs text-white" dir="ltr">
               {current + 1} / {count}
             </span>
           </>
@@ -113,7 +113,7 @@ export function Gallery({ urls, thumbs, title }: { urls: string[]; thumbs?: stri
                 }}
                 aria-label={`صورة ${index + 1}`}
                 aria-current={index === current ? "true" : undefined}
-                className={`block aspect-[4/3] w-full overflow-hidden rounded-lg border-2 ${index === current ? "border-gold" : "border-transparent opacity-70 hover:opacity-100"}`}
+                className={`block aspect-4/3 w-full overflow-hidden rounded-lg border-2 ${index === current ? "border-gold" : "border-transparent opacity-70 hover:opacity-100"}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={thumbs?.[index] ?? url} alt="" loading="lazy" className="h-full w-full object-cover" />

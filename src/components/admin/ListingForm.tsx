@@ -552,9 +552,8 @@ export function ListingForm({
         )}
 
         <label
-          className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-line px-4 py-8 text-center transition hover:border-gold hover:bg-gold/5 ${
-            total >= MAX_IMAGES ? "pointer-events-none opacity-40" : ""
-          }`}
+          className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-line px-4 py-8 text-center transition hover:border-gold hover:bg-gold/5 ${total >= MAX_IMAGES ? "pointer-events-none opacity-40" : ""
+            }`}
         >
           <Icon name="upload" className="h-7 w-7 text-gold" />
           <span className="font-bold">
