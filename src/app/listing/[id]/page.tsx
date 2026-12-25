@@ -19,6 +19,10 @@ import { Gallery } from "@/components/Gallery";
 import { ContactActions } from "@/components/ContactActions";
 import { ShareListing } from "@/components/ShareListing";
 import { ListingCard } from "@/components/ListingCard";
+import { JsonLd } from "@/components/JsonLd";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { ListingMap } from "@/components/ListingMap";
+import { PRICE_CURRENCY, SITE_NAME, SITE_URL } from "@/lib/site";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -47,11 +51,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${listing.title} | الوادية هوم`,
     description,
+    // canonical: يمنع تكرار نفس الصفحة بروابط مختلفة (مثلاً مع ?utm=...)
+    alternates: { canonical: `/listing/${listing.id}` },
     openGraph: {
+      url: `/listing/${listing.id}`,
       title: listing.title,
       description,
       locale: "ar_PS",
-      images: first ? [imageUrl(first.path)] : undefined,
+      siteName: SITE_NAME,
+      type: "website",
+      // العرض بدون صور: بنرجع لشعار الشركة، لأن openGraph الصفحة بيستبدل كامل openGraph الموقع
+      images: first ? [imageUrl(first.path)] : ["/logo.webp"],
     },
   };
 }
@@ -121,8 +131,37 @@ async function ListingContent({ params }: Props) {
   }
   facts.push({ label: "رقم العرض", value: String(listing.id) });
 
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: listing.title,
+    url: `${SITE_URL}/listing/${listing.id}`,
+    description: listing.description ?? `${dealTypes[listing.deal_type]} - ${propertyTypes[listing.property_type]} - ${location}`,
+    image: urls.slice(0, 6),
+    datePosted: listing.created_at,
+    // السعر بس إذا محدد (غير "عند التواصل")
+    ...(listing.price !== null && {
+      offers: {
+        "@type": "Offer",
+        price: listing.price,
+        priceCurrency: PRICE_CURRENCY,
+        availability: listing.status === "available" ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+      },
+    }),
+    // العنوان بدون تفاصيل دقيقة: المنطقة والحي فقط
+    contentLocation: {
+      "@type": "Place",
+      name: location,
+      address: { "@type": "PostalAddress", addressRegion: governorates[listing.governorate], addressCountry: "PS" },
+      ...(typeof listing.latitude === "number" && typeof listing.longitude === "number" && {
+        geo: { "@type": "GeoCoordinates", latitude: listing.latitude, longitude: listing.longitude },
+      }),
+    },
+  };
+
   return (
     <>
+      <JsonLd data={structured} />
       <Header contact={contact} />
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-8 lg:pb-16">
         <Link href="/#listings" className="text-sm text-ink/60 hover:text-gold">
@@ -142,11 +181,14 @@ async function ListingContent({ params }: Props) {
         <h1 className="mt-3 text-3xl font-bold md:text-4xl">{listing.title}</h1>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <p className="text-ink/60">{location}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <FavoriteButton id={listing.id} title={listing.title} variant="pill" />
           <ShareListing
             title={listing.title}
             image={urls[0]}
             summary={`${dealTypes[listing.deal_type]} · ${propertyTypes[listing.property_type]} · ${location} · ${formatArea(listing.area_m2)} · ${formatPrice(listing.price, listing.price_period)} · رقم العرض ${listing.id}`}
           />
+          </div>
         </div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-3">
@@ -170,6 +212,10 @@ async function ListingContent({ params }: Props) {
                   {listing.description}
                 </p>
               </section>
+            )}
+
+            {typeof listing.latitude === "number" && typeof listing.longitude === "number" && (
+              <ListingMap coords={{ lat: listing.latitude, lng: listing.longitude }} title={listing.title} />
             )}
           </div>
 

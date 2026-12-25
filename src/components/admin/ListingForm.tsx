@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { compressImage, type CompressedImage } from "@/lib/compress-image";
@@ -19,7 +20,14 @@ import {
   propertyTypes,
   statuses,
 } from "@/lib/labels";
+import { googleMapsUrl, inBounds, parseCoordinates, type Coords } from "@/lib/geo";
 import { Icon } from "./icons";
+
+// Leaflet بيحتاج window، فبنحمّله بالمتصفح فقط وبس لما الأدمن يفتح الفورم
+const LocationPicker = dynamic(() => import("./LocationPicker"), {
+  ssr: false,
+  loading: () => <div className="h-72 animate-pulse rounded-xl bg-cream" />,
+});
 
 const MAX_IMAGES = 12;
 
@@ -45,6 +53,8 @@ export const emptyListing: ListingFormInitial = {
   ownership_note: "",
   status: "available",
   is_featured: false,
+  latitude: "",
+  longitude: "",
 };
 
 const field =
@@ -116,6 +126,13 @@ export function ListingForm({
   const [dealType, setDealType] = useState(initial.deal_type);
   const [propertyType, setPropertyType] = useState(initial.property_type);
   const [ownership, setOwnership] = useState(initial.ownership);
+  const [coords, setCoords] = useState<Coords | null>(() => {
+    const lat = Number(initial.latitude);
+    const lng = Number(initial.longitude);
+    return initial.latitude !== "" && initial.longitude !== "" && Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+  });
+  const [coordsText, setCoordsText] = useState("");
+  const [coordsError, setCoordsError] = useState("");
 
   const [currentId, setCurrentId] = useState(id); // بعد أول حفظ ناجح بنعتبر العرض موجود (عشان إعادة المحاولة ما تكرر العرض)
   const [existing, setExisting] = useState(existingImages);
@@ -164,6 +181,21 @@ export function ListingForm({
     setProcessing(false);
   }
 
+  function applyCoordsText() {
+    const parsed = parseCoordinates(coordsText);
+    if (!parsed) {
+      return setCoordsError(
+        "ما قدرت أقرأ الإحداثيات. الصق رقمين مثل 31.5017, 34.4668 أو رابط خرائط جوجل الكامل (الروابط المختصرة maps.app.goo.gl بتحتاج تفتحها وتنسخ الرابط من شريط العنوان).",
+      );
+    }
+    if (!inBounds(parsed)) {
+      return setCoordsError("الموقع خارج فلسطين. تأكد من الترتيب: خط العرض أولاً ثم خط الطول.");
+    }
+    setCoordsError("");
+    setCoords(parsed);
+    setCoordsText("");
+  }
+
   function move(index: number, step: -1 | 1) {
     setExisting((list) => {
       const next = [...list];
@@ -208,6 +240,8 @@ export function ListingForm({
       ownership_note: ownership ? text("ownership_note") : "",
       status: text("status"),
       is_featured: fd.get("is_featured") === "on",
+      latitude: coords ? String(coords.lat) : "",
+      longitude: coords ? String(coords.lng) : "",
       keep_image_ids: existing.map((i) => i.id),
     };
 
@@ -444,6 +478,61 @@ export function ListingForm({
             </label>
           )}
         </div>
+      </Card>
+
+      <Card title="الموقع على الخريطة (اختياري)">
+        <p className="text-sm text-ink/60">
+          اضغط على الخريطة لتحديد مكان العقار، أو الصق الإحداثيات أو رابط خرائط جوجل. بيظهر للزوار بصفحة العرض، فاترك الموقع فاضي لو ما بدك تظهره.
+        </p>
+
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            dir="ltr"
+            value={coordsText}
+            onChange={(e) => setCoordsText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault(); // Enter بهالحقل ما لازم يحفظ العرض كله
+                applyCoordsText();
+              }
+            }}
+            placeholder="31.5017, 34.4668  أو  https://www.google.com/maps/..."
+            aria-label="إحداثيات أو رابط خرائط جوجل"
+            className={`${field} mt-0 text-left`}
+          />
+          <button
+            type="button"
+            onClick={applyCoordsText}
+            className="shrink-0 cursor-pointer rounded-xl border border-ink/20 px-5 py-2.5 text-sm font-bold hover:bg-ink/5"
+          >
+            تطبيق
+          </button>
+        </div>
+        {coordsError && (
+          <p role="alert" className="text-sm text-red-700">
+            {coordsError}
+          </p>
+        )}
+
+        <LocationPicker value={coords} onChange={setCoords} />
+
+        {coords ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <span dir="ltr" className="font-medium">
+              {coords.lat.toFixed(6)}, {coords.lng.toFixed(6)}
+            </span>
+            <span className="flex items-center gap-4">
+              <a href={googleMapsUrl(coords)} target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">
+                فتح بخرائط جوجل
+              </a>
+              <button type="button" onClick={() => setCoords(null)} className="cursor-pointer font-bold text-red-600 hover:underline">
+                إزالة الموقع
+              </button>
+            </span>
+          </div>
+        ) : (
+          <p className="text-sm text-ink/50">لسا ما تم تحديد موقع.</p>
+        )}
       </Card>
 
       <Card title="الصور">

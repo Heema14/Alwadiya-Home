@@ -1,19 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatArea, formatPrice } from "@/lib/format";
-import { governorates, propertyTypes } from "@/lib/labels";
+import type { ReactNode } from "react";
+import { governorates, propertyTypes, statuses } from "@/lib/labels";
 import { whatsappLink } from "@/lib/contact";
 import type { Listing } from "@/lib/data";
 import { thumbUrl } from "@/lib/images";
+import { FavoriteButton } from "./FavoriteButton";
 import { TrackedWhatsAppLink } from "./TrackedWhatsAppLink";
 
-export function ListingCard({ listing, whatsapp }: { listing: Listing; whatsapp: string }) {
+export function ListingCard({ listing, whatsapp, footer }: { listing: Listing; whatsapp: string; footer?: ReactNode }) {
   const cover = listing.listing_images[0];
   const message = `السلام عليكم، بخصوص العرض رقم ${listing.id}: ${listing.title}. أرغب بمعرفة المزيد.`;
 
   return (
     <li className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:shadow-lg">
       {/* صورة الغلاف: أول صورة للعرض، وبدونها بيطلع اللوجو */}
+      <div className="relative">
       <Link href={`/listing/${listing.id}`} className="relative block">
         <div className="relative flex aspect-4/3 items-center justify-center bg-linear-to-br from-charcoal to-ink">
           {cover ? (
@@ -28,6 +31,11 @@ export function ListingCard({ listing, whatsapp }: { listing: Listing; whatsapp:
           <span className="absolute inset-s-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
             {propertyTypes[listing.property_type] ?? "عقار"}
           </span>
+          {listing.status && listing.status !== "available" && (
+            <span className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-red-700 px-3 py-1 text-xs font-bold text-white">
+              {statuses[listing.status] ?? ""}
+            </span>
+          )}
           {listing.listing_images.length > 1 && (
             <span className="absolute bottom-3 inset-e-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
               {listing.listing_images.length} صور
@@ -35,6 +43,9 @@ export function ListingCard({ listing, whatsapp }: { listing: Listing; whatsapp:
           )}
         </div>
       </Link>
+      {/* القلب خارج الرابط: ما بنحط زر داخل رابط */}
+      <FavoriteButton id={listing.id} title={listing.title} className="absolute bottom-3 inset-s-3" />
+      </div>
 
       <div className="flex flex-1 flex-col p-5">
         <h3 className="text-lg font-bold">
@@ -72,6 +83,7 @@ export function ListingCard({ listing, whatsapp }: { listing: Listing; whatsapp:
           </TrackedWhatsAppLink>
         </div>
         <p className="mt-2 text-center text-xs text-ink/40">رقم العرض: {listing.id}</p>
+        {footer}
       </div>
     </li>
   );

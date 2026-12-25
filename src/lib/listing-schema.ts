@@ -1,4 +1,5 @@
 import { toNumber } from "./filters";
+import { inBounds, round6 } from "./geo";
 import {
   conditions,
   dealTypes,
@@ -28,6 +29,8 @@ export type ListingInput = {
   ownership_note: string;
   status: string;
   is_featured: boolean;
+  latitude: string; // فاضي = بدون موقع
+  longitude: string;
   keep_image_ids: number[]; // الصور القديمة اللي بدنا نبقيها، بالترتيب الجديد
 };
 
@@ -48,6 +51,8 @@ export type ListingRow = {
   ownership_note: string | null;
   status: string;
   is_featured: boolean;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 const empty = (v: string) => v.trim() === "";
@@ -107,6 +112,20 @@ export function validateListing(
     if (!empty(i.ownership) && !(i.ownership in ownerships))
       return { error: "نوع الملكية غير صحيح." };
 
+    // الموقع (اختياري): الاثنين معاً أو ولا واحد، وضمن حدود فلسطين
+    let latitude: number | null = null;
+    let longitude: number | null = null;
+    if (!empty(i.latitude) || !empty(i.longitude)) {
+      const lat = toNumber(i.latitude);
+      const lng = toNumber(i.longitude);
+      if (lat === undefined || lng === undefined) return { error: "إحداثيات الموقع غير صحيحة." };
+      if (!inBounds({ lat, lng })) {
+        return { error: "الموقع خارج فلسطين. تأكد من الإحداثيات (خط العرض أولاً ثم الطول)." };
+      }
+      latitude = round6(lat);
+      longitude = round6(lng);
+    }
+
     return {
       row: {
         title,
@@ -126,6 +145,8 @@ export function validateListing(
         ownership_note: orNull(i.ownership_note),
         status: i.status,
         is_featured: i.is_featured,
+        latitude,
+        longitude,
       },
     };
   } catch (e) {

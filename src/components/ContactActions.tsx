@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import { useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { saveInquiry } from "@/app/inquiry-actions";
 import { whatsappLink, type Contact } from "@/lib/contact";
 import { trackWhatsAppClick } from "@/lib/whatsapp-tracking";
@@ -54,7 +55,7 @@ export function ContactActions({ contact, id, title, compact = false }: Props) {
 
     setSaved(true);
     setWhatsAppUrl(url);
-    await trackWhatsAppClick("listing", id);
+    void trackWhatsAppClick("listing", id); // بدون انتظار: ما بنأخر فتح الواتس
     if (popup) popup.location.href = url;
     else setError("تم حفظ استفسارك. اضغط زر فتح واتساب للمتابعة.");
   }
@@ -79,7 +80,9 @@ export function ContactActions({ contact, id, title, compact = false }: Props) {
           </button>
         </div>
 
-        {formOpen && (
+        {formOpen &&
+          // portal: الشريط السفلي فيه backdrop-blur وهاد بيحبس أي عنصر fixed جواه، فبنرسم النافذة برا
+          createPortal(
           <div className="fixed inset-0 z-60 flex items-end justify-center bg-ink/55 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setFormOpen(false); }}>
             <section role="dialog" aria-modal="true" aria-labelledby="inquiry-dialog-title" className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-cream p-5 shadow-2xl sm:rounded-3xl sm:p-7">
               <div className="mb-5 flex items-start justify-between gap-4">
@@ -108,8 +111,9 @@ export function ContactActions({ contact, id, title, compact = false }: Props) {
                 </button>
               </form>
             </section>
-          </div>
-        )}
+          </div>,
+            document.body,
+          )}
       </>
     );
   }

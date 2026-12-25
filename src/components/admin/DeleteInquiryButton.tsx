@@ -4,14 +4,24 @@ import { useState, useTransition } from "react";
 import { deleteInquiry } from "@/app/admin/inquiry-actions";
 import { Icon } from "./icons";
 
-export function DeleteInquiryButton({ id }: { id: number }) {
+type DeleteAction = (id: number) => Promise<{ error?: string; success?: boolean }>;
+
+export function DeleteInquiryButton({
+  id,
+  action = deleteInquiry,
+  noun = "الاستفسار",
+}: {
+  id: number;
+  action?: DeleteAction;
+  noun?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
 
   function remove() {
     startTransition(async () => {
-      const result = await deleteInquiry(id);
+      const result = await action(id);
       if (result?.error) setError(result.error);
       else setOpen(false);
     });
@@ -25,8 +35,8 @@ export function DeleteInquiryButton({ id }: { id: number }) {
           setError("");
           setOpen(true);
         }}
-        aria-label="حذف الاستفسار"
-        title="حذف الاستفسار"
+        aria-label={`حذف ${noun}`}
+        title={`حذف ${noun}`}
         className="rounded-xl p-2 text-ink/40 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
       >
         <Icon name="trash" className="h-5 w-5" />
@@ -45,14 +55,14 @@ export function DeleteInquiryButton({ id }: { id: number }) {
                 <Icon name="trash" className="h-6 w-6" />
               </span>
               <div>
-                <h2 id={`delete-inquiry-${id}`} className="font-bold">حذف الاستفسار</h2>
-                <p className="mt-2 text-sm leading-6 text-ink/65">سيتم حذف هذا الاستفسار نهائياً من لوحة الإدارة.</p>
+                <h2 id={`delete-inquiry-${id}`} className="font-bold">{`حذف ${noun}`}</h2>
+                <p className="mt-2 text-sm leading-6 text-ink/65">{`سيتم حذف ${noun} نهائياً من لوحة الإدارة.`}</p>
               </div>
             </div>
             {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button type="button" disabled={isPending} onClick={() => setOpen(false)} className="rounded-full border border-ink/15 px-5 py-2.5 text-sm font-bold hover:bg-ink/5 disabled:opacity-50">إلغاء</button>
-              <button type="button" disabled={isPending} onClick={remove} className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-60">{isPending ? "جارٍ الحذف…" : "احذف الاستفسار"}</button>
+              <button type="button" disabled={isPending} onClick={remove} className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-60">{isPending ? "جارٍ الحذف…" : `احذف ${noun}`}</button>
             </div>
           </section>
         </div>

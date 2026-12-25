@@ -1,11 +1,14 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export function NavigationProgress() {
   const pathname = usePathname();
-  const previousPath = useRef(pathname);
+  // الفلاتر بتغيّر الـ query بس، فلازم نراقبه مع المسار وإلا الشريط بيضل لحد 12 ثانية
+  const search = useSearchParams().toString();
+  const location = `${pathname}?${search}`;
+  const previousPath = useRef(location);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const safetyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [progress, setProgress] = useState(0);
@@ -35,11 +38,11 @@ export function NavigationProgress() {
   }, [finish]);
 
   useEffect(() => {
-    if (previousPath.current !== pathname) {
-      previousPath.current = pathname;
+    if (previousPath.current !== location) {
+      previousPath.current = location;
       finish();
     }
-  }, [finish, pathname]);
+  }, [finish, location]);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -53,15 +56,9 @@ export function NavigationProgress() {
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
       start();
     };
-    const onSubmit = (event: SubmitEvent) => {
-      const form = event.target;
-      if (form instanceof HTMLFormElement && (!form.target || form.target === "_self")) start();
-    };
     document.addEventListener("click", onClick, true);
-    document.addEventListener("submit", onSubmit, true);
     return () => {
       document.removeEventListener("click", onClick, true);
-      document.removeEventListener("submit", onSubmit, true);
       if (timer.current) clearInterval(timer.current);
       if (safetyTimer.current) clearTimeout(safetyTimer.current);
     };

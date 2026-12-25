@@ -1,7 +1,8 @@
-﻿"use server";
+"use server";
 
-import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { notifyNewInquiry } from "@/lib/notify";
 
 type InquiryResult = { success: true } | { error: string };
 
@@ -21,8 +22,8 @@ export async function saveInquiry(input: {
   if (name.length < 2 || name.length > 80) {
     return { error: "اكتب اسماً من حرفين إلى 80 حرفاً." };
   }
-  if (phone.length < 7 || phone.length > 20) {
-    return { error: "اكتب رقم هاتف صحيحاً من 7 إلى 20 رقماً أو رمزاً." };
+  if (!/^[\d+\s-]{7,20}$/.test(phone)) {
+    return { error: "اكتب رقم هاتف صحيحاً (أرقام فقط، من 7 إلى 20 خانة)." };
   }
   if (note.length > 500) {
     return { error: "التفاصيل الإضافية يجب ألا تتجاوز 500 حرف." };
@@ -40,6 +41,9 @@ export async function saveInquiry(input: {
     return { error: "تعذر حفظ استفسارك. حاول مرة ثانية." };
   }
 
-  revalidatePath("/admin/inquiries");
+  // after: الإشعار بيتنفذ بعد ما يوصل الرد للزبون، فما بنؤخره وفشله ما بيأثر عليه
+  after(() => notifyNewInquiry({ listingId: input.listingId, name, phone, note }));
+
+  // صفحة الاستفسارات بالأدمن dynamic، فما في داعي revalidate (وكان أي زائر يقدر يشغّله)
   return { success: true };
 }

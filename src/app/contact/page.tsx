@@ -10,6 +10,7 @@ import { OFFICES, displayWhatsapp, whatsappLink } from "@/lib/contact";
 export const metadata: Metadata = {
   title: "تواصل معنا | الوادية هوم",
   description: "تواصل مع فريق الوادية هوم للاستفسار عن العقارات والأراضي للبيع والإيجار في قطاع غزة.",
+  alternates: { canonical: "/contact" },
 };
 
 async function ContactContent() {

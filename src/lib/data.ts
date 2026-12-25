@@ -18,6 +18,7 @@ export type Listing = {
   neighborhood: string | null;
   bedrooms: number | null;
   bathrooms: number | null;
+  status?: string; // بيجي فقط من جلب المفضلة (العروض المباعة بتضل ظاهرة هناك بشارة)
   listing_images: { path: string; sort_order: number }[];
 };
 
@@ -38,6 +39,10 @@ export type ListingDetail = {
   ownership: string | null;
   ownership_note: string | null;
   status: string;
+  latitude: number | null;
+  longitude: number | null;
+  created_at?: string;
+  updated_at?: string;
   listing_images: ListingImage[];
 };
 
@@ -110,6 +115,20 @@ export async function getListings(filters: Filters = {}, limit = 60) {
   return { items, failed: Boolean(error) };
 }
 
+// عروض محددة بأرقامها (للمفضلة). بنرجّع كل الحالات عشان المباع يضل ظاهر بشارة بدل ما يختفي بصمت
+export async function getListingsByIds(ids: number[]) {
+  if (ids.length === 0) return { items: [] as Listing[], failed: false };
+
+  const { data, error } = await supabase.from("listings").select(`${CARD_COLUMNS}, status`).in("id", ids.slice(0, 100));
+
+  if (error) console.error(error);
+  const items = ((data ?? []) as Listing[]).map((l) => ({
+    ...l,
+    listing_images: [...l.listing_images].sort((a, b) => a.sort_order - b.sort_order),
+  }));
+  return { items, failed: Boolean(error) };
+}
+
 // عروض متاحة قريبة من العقار الحالي، مرتبة بحسب تشابه النوع والمنطقة والسعر.
 export async function getSimilarListings(current: ListingDetail, limit = 4) {
   const { data, error } = await supabase
@@ -118,9 +137,11 @@ export async function getSimilarListings(current: ListingDetail, limit = 4) {
     .eq("status", "available")
     .eq("deal_type", current.deal_type)
     .neq("id", current.id)
+    // فقط المرشحين المنطقيين (نفس النوع أو نفس المنطقة)، بدل جلب 60 عرض بصورهم
+    .or(`property_type.eq.${current.property_type},governorate.eq.${current.governorate}`)
     .order("is_featured", { ascending: false })
     .order("created_at", { ascending: false })
-    .limit(60);
+    .limit(24);
 
   if (error) console.error(error);
 

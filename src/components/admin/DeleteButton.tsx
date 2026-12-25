@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { deleteListing } from "@/app/admin/listing-actions";
@@ -38,8 +38,8 @@ export function DeleteButton({ id, title }: { id: number; title: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`حذف العرض ${title}`}
-        title="حذف العرض"
+        aria-label={`حذف العرض ${title} نهائياً`}
+        title="حذف نهائي"
         className="rounded-xl p-2 text-ink/40 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
       >
         <Icon name="trash" className="h-5 w-5" />
@@ -65,7 +65,7 @@ export function DeleteButton({ id, title }: { id: number; title: string }) {
                   <Icon name="trash" className="h-6 w-6" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h2 id={`delete-title-${id}`} className="text-lg font-bold text-ink">تأكيد حذف العرض</h2>
+                  <h2 id={`delete-title-${id}`} className="text-lg font-bold text-ink">تأكيد الحذف النهائي</h2>
                   <p id={`delete-description-${id}`} className="mt-2 text-sm leading-6 text-ink/65">
                     هل تريد حذف <span className="font-bold text-ink">«{title}»</span>؟ سيتم حذف صور العرض أيضاً ولا يمكن التراجع عن هذه العملية.
                   </p>
@@ -89,7 +89,7 @@ export function DeleteButton({ id, title }: { id: number; title: string }) {
                 onClick={confirmDelete}
                 className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-red-700 disabled:cursor-wait disabled:opacity-70"
               >
-                {isPending ? "جارٍ الحذف…" : "نعم، احذف العرض"}
+                {isPending ? "جارٍ الحذف…" : "نعم، احذف نهائياً"}
               </button>
             </div>
           </section>

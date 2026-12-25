@@ -63,6 +63,8 @@ const paths = {
   upload: <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />,
   chevronRight: <path d="M9 18l6-6-6-6" />,
   chevronLeft: <path d="M15 18l-6-6 6-6" />,
+  chart: <path d="M3 3v18h18M7 15v3M12 9v9M17 5v13" />,
+  archive: <path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4" />,
   external: <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />,
 } as const;
 

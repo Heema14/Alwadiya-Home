@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { trackWhatsAppClick, type WhatsAppClickSource } from "@/lib/whatsapp-tracking";
@@ -10,6 +10,7 @@ type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "children"> 
   children: ReactNode;
 };
 
+// الرابط بيفتح فوراً كرابط عادي، والتسجيل بيصير بالخلفية.
 export function TrackedWhatsAppLink({ href, source, listingId, children, onClick, ...props }: Props) {
   return (
     <a
@@ -17,21 +18,7 @@ export function TrackedWhatsAppLink({ href, source, listingId, children, onClick
       href={href}
       onClick={(event) => {
         onClick?.(event);
-        if (event.defaultPrevented) return;
-
-        if (props.target === "_blank") {
-          const popup = window.open("about:blank", "_blank");
-          if (popup) {
-            event.preventDefault();
-            popup.opener = null;
-            void trackWhatsAppClick(source, listingId).then(() => {
-              if (!popup.closed) popup.location.href = href;
-            });
-            return;
-          }
-        }
-
-        void trackWhatsAppClick(source, listingId);
+        if (!event.defaultPrevented) trackWhatsAppClick(source, listingId);
       }}
     >
       {children}

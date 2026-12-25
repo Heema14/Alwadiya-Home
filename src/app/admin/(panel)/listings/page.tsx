@@ -7,7 +7,7 @@ import { dealTypes, governorates, propertyTypes, statuses } from "@/lib/labels";
 import { Icon } from "@/components/admin/icons";
 import { StatusSelect } from "@/components/admin/StatusSelect";
 import { FeaturedToggle } from "@/components/admin/FeaturedToggle";
-import { DeleteButton } from "@/components/admin/DeleteButton";
+import { ArchiveButton } from "@/components/admin/ArchiveButton";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -17,11 +17,17 @@ export default async function AdminListingsPage({ searchParams }: Props) {
   const back = filter ? `/admin/listings?status=${filter}` : "/admin/listings";
 
   const supabase = await createClient();
+  const { count: archivedCount } = await supabase
+    .from("listings")
+    .select("id", { count: "exact", head: true })
+    .not("archived_at", "is", null);
+
   let query = supabase
     .from("listings")
     .select(
       "id, title, deal_type, property_type, price, price_period, area_m2, governorate, status, is_featured, listing_images(path, sort_order)",
     )
+    .is("archived_at", null)
     .order("created_at", { ascending: false })
     .limit(200);
   if (filter) query = query.eq("status", filter);
@@ -39,13 +45,22 @@ export default async function AdminListingsPage({ searchParams }: Props) {
           <h1 className="text-2xl font-bold lg:text-3xl">العروض</h1>
           <p className="mt-1 text-ink/60">إدارة العقارات والأراضي</p>
         </div>
-        <Link
-          href="/admin/listings/new"
-          className="flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-bold text-gold-light transition hover:bg-charcoal"
-        >
-          <Icon name="plus" className="h-4 w-4" />
-          إضافة عرض
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/admin/listings/archive"
+            className="flex items-center gap-2 rounded-full border border-ink/15 bg-white px-5 py-3 text-sm font-bold transition hover:bg-ink/5"
+          >
+            <Icon name="archive" className="h-4 w-4" />
+            الأرشيف ({archivedCount ?? 0})
+          </Link>
+          <Link
+            href="/admin/listings/new"
+            className="flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-bold text-gold-light transition hover:bg-charcoal"
+          >
+            <Icon name="plus" className="h-4 w-4" />
+            إضافة عرض
+          </Link>
+        </div>
       </div>
 
       <nav className="mt-6 flex flex-wrap gap-2" aria-label="تصفية بالحالة">
@@ -109,7 +124,7 @@ export default async function AdminListingsPage({ searchParams }: Props) {
                 <Link href={`/admin/listings/${l.id}/edit`} aria-label="تعديل" title="تعديل" className="rounded-lg p-2 text-ink/40 transition hover:bg-gold/10 hover:text-gold">
                   <Icon name="edit" className="h-5 w-5" />
                 </Link>
-                <DeleteButton id={l.id} title={l.title} />
+                <ArchiveButton id={l.id} title={l.title} />
               </div>
             </li>
           );

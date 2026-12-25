@@ -40,3 +40,17 @@ export const statuses: Record<string, string> = {
   sold: "مباع",
   rented: "مؤجر",
 };
+
+export const inquiryStatuses: Record<string, string> = {
+  new: "جديد",
+  contacted: "تم التواصل",
+  closed: "مغلق",
+};
+
+export const whatsappSources: Record<string, string> = {
+  listing: "صفحة العقار",
+  hero: "الواجهة الرئيسية",
+  header: "الهيدر",
+  footer: "الفوتر",
+  floating: "الزر العائم",
+};

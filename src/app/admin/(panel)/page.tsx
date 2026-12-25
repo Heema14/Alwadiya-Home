@@ -42,21 +42,25 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const [
     { data, error },
-    { count: inquiriesCount, error: inquiriesError },
+    { count: newInquiriesCount, error: inquiriesError },
     { count: whatsappClickCount, error: whatsappError },
+    { count: newSubmissionsCount, error: submissionsError },
   ] = await Promise.all([
     supabase
       .from("listings")
       .select("id, title, deal_type, status, created_at")
+      .is("archived_at", null)
       .order("created_at", { ascending: false })
       .limit(1000),
-    supabase.from("inquiries").select("id", { count: "exact", head: true }),
+    supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
     supabase.from("whatsapp_clicks").select("id", { count: "exact", head: true }),
+    supabase.from("property_submissions").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
 
   if (error) console.error(error);
   if (inquiriesError) console.error("count inquiries:", inquiriesError);
   if (whatsappError) console.error("count WhatsApp clicks:", whatsappError);
+  if (submissionsError) console.error("count submissions:", submissionsError);
   const listings = data ?? [];
 
   const count = (...s: string[]) =>
@@ -78,13 +82,13 @@ export default async function DashboardPage() {
         </Link>
       </div>
 
-      {(error || inquiriesError || whatsappError) && (
+      {(error || inquiriesError || whatsappError || submissionsError) && (
         <p className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
           تعذر تحميل بعض الإحصائيات. تأكد من تشغيل ملفات قاعدة البيانات المطلوبة.
         </p>
       )}
 
-      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-3 2xl:grid-cols-6">
+      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="إجمالي العروض" value={listings.length} icon="list" />
         <StatCard label="متاحة" value={count("available")} icon="check" />
         <StatCard label="محجوزة" value={count("reserved")} icon="clock" />
@@ -93,7 +97,8 @@ export default async function DashboardPage() {
           value={count("sold", "rented")}
           icon="tag"
         />
-        <StatCard label="استفسارات العملاء" value={inquiriesCount ?? 0} icon="message" />
+        <StatCard label="استفسارات جديدة" value={newInquiriesCount ?? 0} icon="message" />
+        <StatCard label="طلبات عرض جديدة" value={newSubmissionsCount ?? 0} icon="tag" />
         <StatCard label="نقرات فتح واتساب" value={whatsappClickCount ?? 0} icon="external" />
       </div>
       <p className="mt-3 text-xs leading-5 text-ink/50">

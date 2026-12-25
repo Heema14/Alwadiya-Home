@@ -23,6 +23,12 @@ export function Footer({ contact }: { contact: Contact }) {
             استثمار، تسويق عقاري، مقاولات، واستشارات هندسية.
           </p>
           <Link
+            href="/sell"
+            className="mt-5 me-3 inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-bold text-ink transition hover:bg-gold-light"
+          >
+            اعرض عقارك معنا
+          </Link>
+          <Link
             href="/admin/login"
             className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-sm font-medium text-gold-light transition hover:border-gold hover:bg-gold/10"
           >

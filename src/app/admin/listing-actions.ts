@@ -202,10 +202,43 @@ export async function toggleFeatured(formData: FormData) {
   redirect(String(formData.get("back") || "/admin/listings"));
 }
 
+// أرشفة: العرض بيختفي من الموقع بس بيضل محفوظ (مع صوره) وبيرجع بفك الأرشفة
+export async function archiveListing(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id)) return;
+
+  const { error } = await supabase
+    .from("listings")
+    .update({ archived_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) console.error("archive listing:", error);
+  redirect("/admin/listings");
+}
+
+export async function unarchiveListing(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id)) return;
+
+  const { error } = await supabase.from("listings").update({ archived_at: null }).eq("id", id);
+  if (error) console.error("unarchive listing:", error);
+  redirect("/admin/listings/archive");
+}
+
+// الحذف النهائي مسموح فقط للعرض المؤرشف: الحذف مباشرة من القائمة الرئيسية ما عاد موجود
 export async function deleteListing(formData: FormData) {
   const supabase = await requireAdmin();
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id)) return;
+
+  const { data: target } = await supabase
+    .from("listings")
+    .select("id")
+    .eq("id", id)
+    .not("archived_at", "is", null)
+    .maybeSingle();
+  if (!target) redirect("/admin/listings/archive"); // مش مؤرشف (أو مش موجود): ما بنحذف
 
   // نمسح ملفات الصور من المخزن أولاً (صفوف listing_images بتنحذف لحالها مع العرض)
   const { data: images } = await supabase
@@ -218,7 +251,7 @@ export async function deleteListing(formData: FormData) {
       .remove(images.flatMap((i) => [i.path, thumbPath(i.path)]));
   }
 
-  const { error } = await supabase.from("listings").delete().eq("id", id);
+  const { error } = await supabase.from("listings").delete().eq("id", id).not("archived_at", "is", null);
   if (error) console.error("delete listing:", error);
-  redirect("/admin/listings");
+  redirect("/admin/listings/archive");
 }

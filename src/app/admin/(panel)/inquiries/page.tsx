@@ -1,7 +1,10 @@
-﻿import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { toWhatsappDigits } from "@/lib/contact";
 import { Icon } from "@/components/admin/icons";
+import Link from "next/link";
 import { DeleteInquiryButton } from "@/components/admin/DeleteInquiryButton";
+import { InquiryStatus } from "@/components/admin/InquiryStatus";
+import { inquiryStatuses } from "@/lib/labels";
 
 const dateFormat = new Intl.DateTimeFormat("ar", {
   day: "numeric",
@@ -13,16 +16,26 @@ const dateFormat = new Intl.DateTimeFormat("ar", {
   timeZone: "Asia/Gaza",
 });
 
-export default async function AdminInquiriesPage() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function AdminInquiriesPage({ searchParams }: Props) {
+  const raw = (await searchParams).status;
+  const filter = typeof raw === "string" && raw in inquiryStatuses ? raw : "";
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("inquiries")
-    .select("id, name, phone, note, created_at, listing_id, listings(title)")
+    .select("id, name, phone, note, status, created_at, listing_id, listings(title)")
     .order("created_at", { ascending: false })
     .limit(300);
 
   if (error) console.error("load inquiries:", error);
-  const inquiries = data ?? [];
+  const all = data ?? [];
+  const countOf = (status: string) => all.filter((i) => i.status === status).length;
+  const inquiries = filter ? all.filter((i) => i.status === filter) : all;
+  const tabs = [
+    { key: "", label: "الكل", count: all.length },
+    ...Object.entries(inquiryStatuses).map(([key, label]) => ({ key, label, count: countOf(key) })),
+  ];
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -39,12 +52,27 @@ export default async function AdminInquiriesPage() {
               <Icon name="message" className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-2xl font-bold">{inquiries.length}</p>
-              <p className="text-xs text-white/55">استفسار محفوظ</p>
+              <p className="text-2xl font-bold">{countOf("new")}</p>
+              <p className="text-xs text-white/55">استفسار جديد من أصل {all.length}</p>
             </div>
           </div>
         </div>
       </div>
+
+      <nav aria-label="تصفية الاستفسارات" className="mt-6 flex flex-wrap gap-2">
+        {tabs.map((tab) => (
+          <Link
+            key={tab.key}
+            href={tab.key ? `/admin/inquiries?status=${tab.key}` : "/admin/inquiries"}
+            aria-current={filter === tab.key ? "page" : undefined}
+            className={`rounded-full px-4 py-2 text-sm font-bold transition ${
+              filter === tab.key ? "bg-ink text-gold-light" : "bg-white text-ink/60 ring-1 ring-line hover:text-ink"
+            }`}
+          >
+            {tab.label} <span className="opacity-60">({tab.count})</span>
+          </Link>
+        ))}
+      </nav>
 
       {error && (
         <div role="alert" className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -57,7 +85,7 @@ export default async function AdminInquiriesPage() {
           <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gold/10 text-gold">
             <Icon name="message" className="h-7 w-7" />
           </span>
-          <h2 className="mt-5 text-lg font-bold">ما في استفسارات حالياً</h2>
+          <h2 className="mt-5 text-lg font-bold">{filter ? "ما في استفسارات بهالحالة" : "ما في استفسارات حالياً"}</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink/55">
             الاستفسارات التي يحفظها نموذج الموقع ستظهر هنا لتتمكن من مراجعتها والتواصل مع أصحابها.
           </p>
@@ -65,7 +93,7 @@ export default async function AdminInquiriesPage() {
       )}
 
       {!error && inquiries.length > 0 && (
-        <ul className="mt-6 space-y-4">
+        <ul className="mt-5 space-y-4">
           {inquiries.map((inquiry) => {
             const related = inquiry.listings as { title: string } | { title: string }[] | null;
             const listingTitle = Array.isArray(related) ? related[0]?.title : related?.title;
@@ -120,6 +148,10 @@ export default async function AdminInquiriesPage() {
                     </a>
                     <DeleteInquiryButton id={inquiry.id} />
                   </div>
+                </div>
+
+                <div className="border-t border-line/70 bg-cream/50 px-5 py-3 sm:px-6">
+                  <InquiryStatus id={inquiry.id} status={inquiry.status} />
                 </div>
               </li>
             );

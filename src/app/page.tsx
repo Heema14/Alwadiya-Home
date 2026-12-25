@@ -1,19 +1,46 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
 import { getContact, getListings, type Listing } from "@/lib/data";
-import { DEFAULT_CONTACT, type Contact } from "@/lib/contact";
+import { DEFAULT_CONTACT, OFFICES, toWhatsappDigits, type Contact } from "@/lib/contact";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { ListingCard } from "@/components/ListingCard";
+import { SellCta } from "@/components/SellCta";
 import { Services } from "@/components/Services";
 import { Footer } from "@/components/Footer";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 type ListingsState =
   | { status: "loading" }
   | { status: "error" }
   | { status: "ok"; items: Listing[] };
+
+// بيانات الشركة المنظمة: بتساعد جوجل يعرض الاسم والمكاتب والهاتف بنتائج البحث
+function businessJsonLd(contact: Contact) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "RealEstateAgent",
+    name: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    logo: `${SITE_URL}/logo.webp`,
+    telephone: `+${toWhatsappDigits(contact.phone)}`,
+    areaServed: "قطاع غزة",
+    address: OFFICES.map((office, i) => ({
+      "@type": "PostalAddress",
+      name: office.name,
+      streetAddress: office.address,
+      addressLocality: i === 0 ? "غزة" : "النصيرات",
+      addressCountry: "PS",
+    })),
+  };
+}
 
 // شكل الصفحة كاملة. بنستخدمه مرتين: مع بيانات القاعدة، وكنسخة مبدئية لحد ما توصل
 function SitePage({
@@ -67,6 +94,7 @@ function SitePage({
           )}
         </section>
 
+        <SellCta />
         <Services />
       </main>
       <Footer contact={contact} />
@@ -87,7 +115,13 @@ async function LivePage() {
     ? { status: "error" }
     : { status: "ok", items };
 
-  return <SitePage contact={contact} listings={listings} />;
+  // الـ JSON-LD هون (مش بالنسخة المبدئية) عشان ما يظهر مرتين بكود الصفحة
+  return (
+    <>
+      <JsonLd data={businessJsonLd(contact)} />
+      <SitePage contact={contact} listings={listings} />
+    </>
+  );
 }
 
 export default function HomePage() {

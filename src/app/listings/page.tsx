@@ -11,6 +11,8 @@ import { ListingCard } from "@/components/ListingCard";
 export const metadata: Metadata = {
   title: "العروض | الوادية هوم",
   description: "عقارات وأراضي للبيع والإيجار في قطاع غزة",
+  // كل تركيبات الفلاتر بتشير لنفس الصفحة الأساسية، فجوجل ما بيعتبرها صفحات مكررة
+  alternates: { canonical: "/listings" },
 };
 
 type Props = {

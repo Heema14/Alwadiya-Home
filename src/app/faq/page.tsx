@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { FaqList } from "@/components/FaqList";
@@ -9,6 +10,7 @@ import { getContact, getFaqs } from "@/lib/data";
 export const metadata: Metadata = {
   title: "الأسئلة الشائعة | الوادية هوم",
   description: "إجابات عن الاستفسار عن العقارات وعرضها والتواصل مع الوادية هوم.",
+  alternates: { canonical: "/faq" },
 };
 
 async function FaqContent() {
@@ -16,6 +18,19 @@ async function FaqContent() {
 
   return (
     <>
+      {items.length > 0 && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: items.map((item) => ({
+              "@type": "Question",
+              name: item.question,
+              acceptedAnswer: { "@type": "Answer", text: item.answer },
+            })),
+          }}
+        />
+      )}
       <Header contact={contact} />
       <main className="min-h-[65vh] bg-cream">
         <section className="bg-ink text-white">

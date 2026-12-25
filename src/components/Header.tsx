@@ -1,14 +1,16 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { whatsappLink, type Contact } from "@/lib/contact";
+import { FavoritesLink } from "./FavoritesLink";
 import { TrackedWhatsAppLink } from "./TrackedWhatsAppLink";
 
 const links = [
   { href: "/", label: "الرئيسية", icon: "⌂" },
   { href: "/listings", label: "العروض العقارية", icon: "▤" },
+  { href: "/sell", label: "اعرض عقارك", icon: "＋" },
   { href: "/faq", label: "الأسئلة الشائعة", icon: "؟" },
   { href: "/#services", label: "خدماتنا", icon: "✦" },
   { href: "/contact", label: "تواصل معنا", icon: "◉" },
@@ -58,6 +60,8 @@ export function Header({ contact }: { contact: Contact }) {
           ))}
         </nav>
 
+        <div className="flex items-center gap-2 sm:gap-3">
+          <FavoritesLink />
         <TrackedWhatsAppLink
           source="header"
           href={whatsappLink(
@@ -81,6 +85,7 @@ export function Header({ contact }: { contact: Contact }) {
         >
           {open ? <CloseIcon /> : <MenuIcon />}
         </button>
+        </div>
       </div>
 
       {open && (
